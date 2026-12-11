@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+  Psalm config for the security scan workflow (.github/workflows/psalm.yml).
+  The repo has no composer.json, so Psalm cannot autodiscover sources; list them here.
+  LANG_www holds translated copies of www pages and is left out to avoid duplicate definitions.
+-->
+<psalm
+    errorLevel="8"
+    resolveFromConfigFile="true"
+    findUnusedCode="false"
+    findUnusedBaselineEntry="false"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+>
+    <projectFiles>
+        <directory name="www" />
+        <directory name="extras" />
+        <directory name="experimental" />
+    </projectFiles>
+</psalm>
