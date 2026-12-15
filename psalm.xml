@@ -18,4 +18,76 @@
         <directory name="extras" />
         <directory name="experimental" />
     </projectFiles>
+
+    <issueHandlers>
+        <!-- XSS is not covered by this scan: the report gets too large for Code Scanning (25,000 results max). -->
+        <TaintedHtml errorLevel="suppress" />
+        <TaintedHtmlAttribute errorLevel="suppress" />
+        <TaintedTextWithQuotes errorLevel="suppress" />
+
+        <!-- Type-check noise, not security findings. -->
+        <ArgumentTypeCoercion errorLevel="suppress" />
+        <ClassMustBeFinal errorLevel="suppress" />
+        <DeprecatedFunction errorLevel="suppress" />
+        <DeprecatedSyntax errorLevel="suppress" />
+        <DocblockTypeContradiction errorLevel="suppress" />
+        <DuplicateArrayKey errorLevel="suppress" />
+        <EmptyArrayAccess errorLevel="suppress" />
+        <ForbiddenCode errorLevel="suppress" />
+        <InvalidArgument errorLevel="suppress" />
+        <InvalidArrayAccess errorLevel="suppress" />
+        <InvalidArrayAssignment errorLevel="suppress" />
+        <InvalidArrayOffset errorLevel="suppress" />
+        <InvalidCast errorLevel="suppress" />
+        <InvalidGlobal errorLevel="suppress" />
+        <InvalidOperand errorLevel="suppress" />
+        <InvalidPropertyFetch errorLevel="suppress" />
+        <InvalidScalarArgument errorLevel="suppress" />
+        <MissingClassConstType errorLevel="suppress" />
+        <MissingFile errorLevel="suppress" />
+        <MissingParamType errorLevel="suppress" />
+        <MissingPropertyType errorLevel="suppress" />
+        <MissingReturnType errorLevel="suppress" />
+        <NoValue errorLevel="suppress" />
+        <NullOperand errorLevel="suppress" />
+        <ParadoxicalCondition errorLevel="suppress" />
+        <PossiblyFalseArgument errorLevel="suppress" />
+        <PossiblyFalseIterator errorLevel="suppress" />
+        <PossiblyFalseOperand errorLevel="suppress" />
+        <PossiblyFalseReference errorLevel="suppress" />
+        <PossiblyInvalidArgument errorLevel="suppress" />
+        <PossiblyInvalidArrayAccess errorLevel="suppress" />
+        <PossiblyInvalidArrayAssignment errorLevel="suppress" />
+        <PossiblyInvalidArrayOffset errorLevel="suppress" />
+        <PossiblyInvalidCast errorLevel="suppress" />
+        <PossiblyInvalidOperand errorLevel="suppress" />
+        <PossiblyInvalidPropertyFetch errorLevel="suppress" />
+        <PossiblyNullArgument errorLevel="suppress" />
+        <PossiblyNullArrayAccess errorLevel="suppress" />
+        <PossiblyNullArrayOffset errorLevel="suppress" />
+        <PossiblyNullIterator errorLevel="suppress" />
+        <PossiblyNullOperand errorLevel="suppress" />
+        <PossiblyUndefinedArrayOffset errorLevel="suppress" />
+        <PossiblyUndefinedGlobalVariable errorLevel="suppress" />
+        <PossiblyUndefinedVariable errorLevel="suppress" />
+        <RedundantCondition errorLevel="suppress" />
+        <RedundantConditionGivenDocblockType errorLevel="suppress" />
+        <RedundantFunctionCall errorLevel="suppress" />
+        <RiskyCast errorLevel="suppress" />
+        <RiskyTruthyFalsyComparison errorLevel="suppress" />
+        <StringIncrement errorLevel="suppress" />
+        <TooFewArguments errorLevel="suppress" />
+        <TypeDoesNotContainNull errorLevel="suppress" />
+        <TypeDoesNotContainType errorLevel="suppress" />
+        <UndefinedClass errorLevel="suppress" />
+        <UndefinedConstant errorLevel="suppress" />
+        <UndefinedFunction errorLevel="suppress" />
+        <UndefinedGlobalVariable errorLevel="suppress" />
+        <UndefinedThisPropertyAssignment errorLevel="suppress" />
+        <UndefinedThisPropertyFetch errorLevel="suppress" />
+        <UndefinedVariable errorLevel="suppress" />
+        <UnresolvableInclude errorLevel="suppress" />
+        <WeakHash errorLevel="suppress" />
+        <WrongCaseFunction errorLevel="suppress" />
+    </issueHandlers>
 </psalm>
