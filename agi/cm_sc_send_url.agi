@@ -26,6 +26,7 @@
 # changes:
 # 170202-2339 - First build
 # 261216-2130 - Fix for variable filtering issue
+# 261226-0139 - Input varaible filter changes
 #
 
 $script = 'cm_sc_send_url.agi';
@@ -127,8 +128,7 @@ $extension =~ s/\'|\"|\\|;//gi;
 
 if ($calleridname =~ /^V\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d|^Y\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d|^M\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d\d/)
 	{
-	$calleridname =~ s/\"//gi;
-	$calleridname =~ s/ .*//gi;
+	$calleridname = substr($calleridname, 0, 20);
 	$callerid = $calleridname;
 	$CIDlead_id = $callerid;
 	$CIDlead_id = substr($CIDlead_id, 10, 10);

@@ -163,10 +163,11 @@
 # 260302-1132 - Code updates for PHP8 compatibility
 # 261213-2306 - Killed sipsak functionality
 # 261217-0850 - Filter new-lines and carraige-returns out of most input variables
+# 261226-0135 - Input variable filtering
 #
 
-$version = '2.14-110';
-$build = '261217-0850';
+$version = '2.14-111';
+$build = '261226-0135';
 $php_script = 'manager_send.php';
 $mel=1;					# Mysql Error Log enabled = 1
 $mysql_log_count=177;
@@ -386,13 +387,13 @@ $exten = preg_replace("/\||`|&|\'|\"|\\\\|;| |\r|\n/","",$exten);
 $extension = preg_replace("/\||`|&|\'|\"|\\\\|;| |\r|\n/","",$extension);
 $protocol = preg_replace("/\||`|&|\'|\"|\\\\|;| |\r|\n/","",$protocol);
 $ACTION = preg_replace("/\'|\"|\\\\|;|\r|\n/","",$ACTION);
-$CalLCID = preg_replace("/\'|\"|\\\\|;|\r|\n/","",$CalLCID);
+$CalLCID = preg_replace('/[^-_0-9a-zA-Z]/','',$CalLCID);
 # $FROMvdc = preg_replace('/[^-_0-9a-zA-Z]/','',$FROMvdc);
 # $agent_log_id = preg_replace('/[^-_0-9a-zA-Z]/','',$agent_log_id);
 $agentchannel = preg_replace("/\'|\"|\\\\|\r|\n/","",$agentchannel);
 # $auto_dial_level = preg_replace('/[^-\._0-9a-zA-Z]/','',$auto_dial_level);
 $call_server_ip = preg_replace("/\'|\"|\\\\|;|\r|\n/","",$call_server_ip);
-$call_variables = preg_replace("/\'|\"|\\\\|;|\r|\n/","",$call_variables);
+$call_variables = preg_replace('/[^-_=,\.:@+ 0-9\p{L}]/u','',$call_variables);
 $channel = preg_replace("/\'|\"|\\\\|\r|\n/","",$channel);
 $customerparked = preg_replace('/[^0-9]/','',$customerparked);
 $enable_sipsak_messages = preg_replace('/[^0-9]/','',$enable_sipsak_messages);

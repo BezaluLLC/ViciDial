@@ -573,10 +573,11 @@
 # 261213-2311 - Killed sipsak functionality
 # 261217-0945 - Updated variable filtering
 # 261217-1028 - Added active user-lead check for updateDISPO and updateLEAD actions
+# 261226-0134 - Input variable filtering
 #
 
-$version = '2.14-466';
-$build = '261217-1028';
+$version = '2.14-467';
+$build = '261226-0134';
 $php_script = 'vdc_db_query.php';
 $mel=1;					# Mysql Error Log enabled = 1
 $mysql_log_count=10001;
@@ -1342,7 +1343,7 @@ $phone_login = preg_replace("/\'|\"|\\\\|;|\n|\r/","",$phone_login);
 $phone_pass = preg_replace("/\'|\"|\\\\|;|\n|\r/","",$phone_pass);
 $qm_extension = preg_replace("/\'|\"|\\\\|;|\n|\r/","",$qm_extension);
 $qm_phone = preg_replace("/\'|\"|\\\\|;|\n|\r/","",$qm_phone);
-$recording_filename = preg_replace("/\'|\"|\\\\|;|\n|\r/","",$recording_filename);
+$recording_filename = preg_replace('/[^-\._0-9\p{L}]/u','',$recording_filename);
 $recording_id = preg_replace('/[^0-9]/','',$recording_id);
 $stage = preg_replace("/\'|\"|\\\\|;/","",$stage);
 $start_epoch = preg_replace("/\'|\"|\\\\|;/","",$start_epoch);
