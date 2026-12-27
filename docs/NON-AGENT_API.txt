@@ -1,4 +1,4 @@
-NON-AGENT API DOCUMENT           Started: 2008-07-24         Updated: 2026-12-14
+NON-AGENT API DOCUMENT           Started: 2008-07-24         Updated: 2026-12-27
 
 This document describes the functions of an API(Application Programming 
 Interface) for all functions NOT directly relating to the VICIDIAL Agent screen. 
@@ -597,6 +597,7 @@ ERROR: hopper_bulk_insert USER DOES NOT HAVE PERMISSION TO ADD LEADS TO THE HOPP
 recording_lookup - looks up recordings based upon user and date or lead_id
 
 NOTE: api user for this function must have user_level set to 7 or higher and "view reports" enabled
+	If Recording Log Access is enabled on this system, the user must have Access Recordings enabled
 
 SEARCH FIELDS-
 agent_user -		2-20 characters
@@ -612,11 +613,14 @@ duration -		Y or N, default is N. Includes the duration of the recording in the 
 
 NOTES- 
 There is a hard limit of 100000 results
+User must be level 9 and have all campaigns permissions to use extension search and date-only search
+For API users without "all campaigns" and "all user-groups" permissions, searches will restrict results to only leads within allowed lists
 
 Example URL strings for API calls:
 http://server/vicidial/non_agent_api.php?source=test&function=recording_lookup&stage=pipe&user=6666&pass=1234&agent_user=1000&date=2010-12-03
 
 Example responses:
+ERROR: recording_lookup USER DOES NOT HAVE PERMISSION TO ACCESS RECORDINGS - 6666|0
 ERROR: recording_lookup USER DOES NOT HAVE PERMISSION TO GET RECORDING INFO - 6666|0
 ERROR: recording_lookup INVALID SEARCH PARAMETERS - 6666|1000||2010-12-03|
 ERROR: recording_lookup NO RECORDINGS FOUND - 1255|6666||2010-12-03|

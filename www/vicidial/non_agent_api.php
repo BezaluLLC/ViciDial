@@ -240,10 +240,11 @@
 # 261204-1428 - Fix for extension variable, and adding phones
 # 261213-2337 - Input variable filter fix
 # 261214-2015 - Fix for blind_monitor target user permissions issue
+# 261227-1625 - Permissions fixes for recording_lookup function
 #
 
-$version = '2.14-215';
-$build = '261214-2015';
+$version = '2.14-216';
+$build = '261227-1625';
 $php_script='non_agent_api.php';
 $api_url_log = 0;
 $camp_lead_order_random=1;
@@ -1064,7 +1065,7 @@ header ("Pragma: no-cache");                          // HTTP/1.0
 
 #############################################
 ##### START SYSTEM_SETTINGS LOOKUP #####
-$stmt = "SELECT use_non_latin,custom_fields_enabled,pass_hash_enabled,agent_whisper_enabled,active_modules,auto_dial_limit,enable_languages,language_method,admin_web_directory,sounds_web_server,allow_web_debug,enhanced_agent_monitoring,default_phone_registration_password,default_phone_login_password,enable_queuemetrics_logging FROM system_settings;";
+$stmt = "SELECT use_non_latin,custom_fields_enabled,pass_hash_enabled,agent_whisper_enabled,active_modules,auto_dial_limit,enable_languages,language_method,admin_web_directory,sounds_web_server,allow_web_debug,enhanced_agent_monitoring,default_phone_registration_password,default_phone_login_password,enable_queuemetrics_logging,log_recording_access FROM system_settings;";
 $rslt=mysql_to_mysqli($stmt, $link);
 $qm_conf_ct = mysqli_num_rows($rslt);
 if ($qm_conf_ct > 0)
@@ -1087,6 +1088,7 @@ if ($qm_conf_ct > 0)
 	$SSdefault_phone_registration_password = $row[12];
 	$SSdefault_phone_login_password = $row[13];
 	$SSenable_queuemetrics_logging = $row[14];
+	$SSlog_recording_access =	$row[15];
 	}
 if ($SSallow_web_debug < 1 || !isset($DB)) {$DB=0;}
 if ($SSallow_web_debug < 1 || !isset($DBX)) {$DBX=0;}
@@ -1744,9 +1746,14 @@ $VUdelete_inbound_dids =	$row[4];
 $VUdownload_invalid_files = $row[5];
 $VUuser_level =				$row[6];
 
-if ( ($api_list_restrict > 0) and ( ($function == 'add_lead') or ($function == 'update_lead') or ($function == 'batch_update_lead') or ($function == 'update_list') or ($function == 'list_info') or ($function == 'list_custom_fields') or ($function == 'lead_search') ) )
+$LOGallowed_campaignsSQL='';
+$whereLOGallowed_campaignsSQL='';
+$allowed_lists=' ';
+$allowed_listsSQL='';
+$LOGadmin_viewable_groupsSQL='';
+if ( ( ($api_list_restrict > 0) and ( ($function == 'add_lead') or ($function == 'update_lead') or ($function == 'batch_update_lead') or ($function == 'update_list') or ($function == 'list_info') or ($function == 'list_custom_fields') or ($function == 'lead_search')) ) or ($function == 'recording_lookup') )
 	{
-	$stmt="SELECT allowed_campaigns from vicidial_user_groups where user_group='$LOGuser_group';";
+	$stmt="SELECT allowed_campaigns,admin_viewable_groups from vicidial_user_groups where user_group='$LOGuser_group';";
 	if ($DB>0) {echo "|$stmt|\n";}
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$ss_conf_ct = mysqli_num_rows($rslt);
@@ -1754,8 +1761,7 @@ if ( ($api_list_restrict > 0) and ( ($function == 'add_lead') or ($function == '
 		{
 		$row=mysqli_fetch_row($rslt);
 		$LOGallowed_campaigns =			$row[0];
-		$LOGallowed_campaignsSQL='';
-		$whereLOGallowed_campaignsSQL='';
+		$LOGadmin_viewable_groups =		$row[1];
 		if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
 			{
 			$rawLOGallowed_campaignsSQL = preg_replace("/ -/",'',$LOGallowed_campaigns);
@@ -1768,8 +1774,6 @@ if ( ($api_list_restrict > 0) and ( ($function == 'add_lead') or ($function == '
 		$rslt=mysql_to_mysqli($stmt, $link);
 		$lists_to_print = mysqli_num_rows($rslt);
 		$i=0;
-		$allowed_lists=' ';
-		$allowed_listsSQL='';
 		while ($i < $lists_to_print)
 			{
 			$row=mysqli_fetch_row($rslt);
@@ -1778,7 +1782,16 @@ if ( ($api_list_restrict > 0) and ( ($function == 'add_lead') or ($function == '
 			$i++;
 			}
 		$allowed_listsSQL = preg_replace("/,$/",'',$allowed_listsSQL);
+		if (strlen($allowed_listsSQL) > 3)
+			{$allowed_listsSQL = "and list_id IN($allowed_listsSQL)";}
 		if ($DB>0) {echo "Allowed lists:|$allowed_lists|$allowed_listsSQL|\n";}
+
+		if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGadmin_viewable_groups) > 3) )
+			{
+			$rawLOGadmin_viewable_groupsSQL = preg_replace("/ -/",'',$LOGadmin_viewable_groups);
+			$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
+			$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+			}
 		}
 	else
 		{
@@ -12645,6 +12658,24 @@ if ($function == 'recording_lookup')
 			api_log($link,$api_logging,$api_script,$user,$agent_user,$function,$value,$result,$result_reason,$source,$data);
 			exit;
 			}
+		$stmt="SELECT count(*) from vicidial_users where user='$user' and access_recordings='1';";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		$rec_user=$row[0];
+		if ( ($rec_user < 1) and ($SSlog_recording_access > 0) )
+			{
+			$result = 'ERROR';
+			$result_reason = "recording_lookup USER DOES NOT HAVE PERMISSION TO ACCESS RECORDINGS";
+			$output="$result: $result_reason: |$user|$rec_user|\n";
+
+			if ($stage=="json") {$output=ConvertToJSON($result,$result_reason,$header,"user|rec_user\n$user|$rec_user");}
+			echo "$output";
+
+			$data = "$rec_user";
+			api_log($link,$api_logging,$api_script,$user,$agent_user,$function,$value,$result,$result_reason,$source,$data);
+			exit;
+			}
+
 		$stmt="SELECT count(*) from vicidial_users where user='$user' and vdc_agent_api_access='1' and view_reports='1' and user_level > 6 and active='Y';";
 		$rslt=mysql_to_mysqli($stmt, $link);
 		$row=mysqli_fetch_row($rslt);
@@ -12664,14 +12695,41 @@ if ($function == 'recording_lookup')
 			}
 		else
 			{
+			$allowed_ingroups=' ';
+			$allowed_ingroupsSQL='';
+			if (strlen($LOGadmin_viewable_groupsSQL) > 0)
+				{
+				$stmt="SELECT group_id from vicidial_inbound_groups where group_id is not NULL $dateSQL $LOGadmin_viewable_groupsSQL order by group_id;";
+				if ($DB>0) {echo "|$stmt|\n";}
+				$rslt=mysql_to_mysqli($stmt, $link);
+				$igs_to_print = mysqli_num_rows($rslt);
+				$i=0;
+				while ($i < $igs_to_print)
+					{
+					$row=mysqli_fetch_row($rslt);
+					$allowed_ingroups .=	"$row[0] ";
+					$allowed_ingroupsSQL .=	"'$row[0]',";
+					$i++;
+					}
+				$allowed_ingroupsSQL = preg_replace("/,$/",'',$allowed_ingroupsSQL);
+				if ($DB>0) {echo "Allowed lists:|$allowed_ingroups|$allowed_ingroupsSQL|\n";}
+				if (strlen($allowed_ingroupsSQL) > 3)
+					{$allowed_ingroupsSQL = "and campaign_id IN($allowed_ingroupsSQL)";}
+				}
+
 			$search_SQL='';
 			$search_ready=0;
-			if (strlen($uniqueid)>8)
+			if (strlen($uniqueid) > 8)
 				{
+				$dateSQL='';
+				if ( (strlen($date)>9) and (strlen($date)<11) )
+					{
+					$dateSQL .= " and ( (call_date >= \"$date 00:00:00\") and (call_date <= \"$date 23:59:59\") )";
+					}
 				$uniqueid_search_SQL='';
 				$uniqueidTEST = $uniqueid;
 				$uniqueidTEST = preg_replace('/\..*$/','',$uniqueid);
-				$stmt="select count(*) from vicidial_log where uniqueid LIKE \"$uniqueidTEST%\";";
+				$stmt="SELECT count(*) from vicidial_log where uniqueid LIKE \"$uniqueidTEST%\" $dateSQL $LOGallowed_campaignsSQL;";
 				$rslt=mysql_to_mysqli($stmt, $link);
 				$vlec_recs = mysqli_num_rows($rslt);
 				if ($vlec_recs > 0)
@@ -12683,7 +12741,7 @@ if ($function == 'recording_lookup')
 						$uniqueid_search_SQL .= "vicidial_id LIKE \"$uniqueidTEST%\"";
 						}
 					}
-				$stmt="select closecallid from vicidial_closer_log where uniqueid LIKE \"$uniqueidTEST%\";";
+				$stmt="SELECT closecallid from vicidial_closer_log where uniqueid LIKE \"$uniqueidTEST%\" $allowed_ingroupsSQL;";
 				$rslt=mysql_to_mysqli($stmt, $link);
 				$vclec_recs = mysqli_num_rows($rslt);
 				if ($vclec_recs > 0)
@@ -12723,7 +12781,7 @@ if ($function == 'recording_lookup')
 				$search_ready++;
 				$search_ready++;
 				}
-			if ( (strlen($extension)>2) and (strlen($extension)<101) )
+			if ( ( (strlen($extension)>2) and (strlen($extension)<101) ) and ($VUuser_level >= 9) and (strlen($LOGallowed_campaignsSQL) < 1) )
 				{
 				if (strlen($search_SQL)>5)
 					{$search_SQL .= " and ";}
@@ -12733,10 +12791,20 @@ if ($function == 'recording_lookup')
 			if ( (strlen($date)>9) and (strlen($date)<11) )
 				{
 				if (strlen($search_SQL)>5)
-					{$search_SQL .= " and ";}
-				$search_SQL .= "( (start_time >= \"$date 00:00:00\") and (start_time <= \"$date 23:59:59\") )";
-				$search_ready++;
+					{
+					$search_SQL .= " and ( (start_time >= \"$date 00:00:00\") and (start_time <= \"$date 23:59:59\") )";
+					$search_ready++;
+					}
+				else 
+					{
+					if ( ($VUuser_level >= 9) and (strlen($LOGallowed_campaignsSQL) < 1) )
+						{
+						$search_SQL .= "( (start_time >= \"$date 00:00:00\") and (start_time <= \"$date 23:59:59\") )";
+						$search_ready++;
+						}
+					}
 				}
+
 			if ($search_ready < 2)
 				{
 				$result = 'ERROR';
@@ -12774,6 +12842,7 @@ if ($function == 'recording_lookup')
 					$k=0;
 					$output='';
 					$DLset=0;
+					$recs_printed=0;
 					if ($stage == 'csv')
 						{$DL = ',';   $DLset++;}
 					if ($stage == 'tab')
@@ -12787,18 +12856,24 @@ if ($function == 'recording_lookup')
 					if ($header == 'YES')
 						{$output .= 'start_time' . $DL . 'user' . $DL . 'recording_id' . $DL . 'lead_id' . $DL . "location\n";}
 
+					$RLstart_time=array();
+					$RLuser=array();
+					$RLrecording_id=array();
+					$RLlead_id=array();
+					$RLlocation=array();
+					$Rduration=array();
 					while ($rec_recs > $k)
 						{
 						$row=mysqli_fetch_row($rslt);
-						$RLstart_time =		$row[0];
-						$RLuser =			$row[1];
-						$RLrecording_id =	$row[2];
-						$RLlead_id =		$row[3];
-						$RLlocation =		$row[4];
-						$Rduration='';
+						$RLstart_time[$k] =		$row[0];
+						$RLuser[$k] =			$row[1];
+						$RLrecording_id[$k] =	$row[2];
+						$RLlead_id[$k] =		$row[3];
+						$RLlocation[$k] =		$row[4];
+						$Rduration[$k] = '';
 						if (preg_match("/Y/",$duration))
 							{
-							$Rduration .= "$DL";
+							$Rduration[$k] .= "$DL";
 							$temp_duration=0;
 							if ($row[7] > 0) 
 								{$temp_duration = $row[7];}
@@ -12807,21 +12882,47 @@ if ($function == 'recording_lookup')
 								$calc_duration = ($row[6] - $row[5]);
 								if ( ($calc_duration > 0) and ($calc_duration < 86400) )
 									{
-									if ($DB > 0) {echo "DEBUG: CALC duration";}
+								#	if ($DB > 0) {echo "DEBUG: CALC duration";}
 									$temp_duration = $calc_duration;
 									}
 								}
-							$Rduration .= "$temp_duration";
+							$Rduration[$k] .= "$temp_duration";
 							}
+						$k++;
+						}
 
-						$output .= "$RLstart_time$DL$RLuser$DL$RLrecording_id$DL$RLlead_id$Rduration$DL$RLlocation\n";
-	
+					$k=0;
+					while ($rec_recs > $k)
+						{
+						if ( (strlen($LOGallowed_campaignsSQL) < 1) and (strlen($LOGadmin_viewable_groupsSQL) < 1) )
+							{
+							$output .= "$RLstart_time[$k]$DL$RLuser[$k]$DL$RLrecording_id[$k]$DL$RLlead_id[$k]$Rduration[$k]$DL$RLlocation[$k]\n";
+							$recs_printed++;
+							}
+						else
+							{
+							$lead_found=0;
+							$stmt="SELECT count(*) from vicidial_list where lead_id=$RLlead_id[$k] $allowed_listsSQL;";
+							if ($DB>0) {echo "|$stmt|\n";}
+							$rslt=mysql_to_mysqli($stmt, $link);
+							$count_to_print = mysqli_num_rows($rslt);
+							if ($count_to_print > 0)
+								{
+								$row=mysqli_fetch_row($rslt);
+								$lead_found =	$row[0];
+								}
+							if ($lead_found > 0)
+								{
+								$output .= "$RLstart_time[$k]$DL$RLuser[$k]$DL$RLrecording_id[$k]$DL$RLlead_id[$k]$Rduration[$k]$DL$RLlocation[$k]\n";
+								$recs_printed++;
+								}
+							}
 						$k++;
 						}
 
 					$result = 'SUCCESS';
 					$data = "$user|$agent_user|$lead_id|$date|$uniqueid|$stage";
-					$result_reason = "recording_lookup RECORDINGS FOUND: $rec_recs";
+					$result_reason = "recording_lookup RECORDINGS FOUND: $recs_printed";
 					
 					if ($stage=="json") {$output=ConvertToJSON($result,$result_reason,$header,$output);}
 					echo "$output";
