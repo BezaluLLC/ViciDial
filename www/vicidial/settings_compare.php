@@ -1,12 +1,13 @@
 <?php 
 # settings_compare.php
 # 
-# Copyright (C) 2022  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 210306-2052 - First build
 # 220227-1955 - Added allow_web_debug system setting
 # 220812-0937 - Added User Group report permissions checking
+# 261227-0901 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -407,7 +408,7 @@ else
 			{
 			$row=mysqli_fetch_row($rslt);
 			$first_id_menu .= "<option";
-			if ($stage == 'PHONES')
+			if ( ($stage == 'PHONES') and ($LOGmodify_phones > 0) )
 				{
 				if ($first_id == "$row[0]-----$row[1]") {$first_id_menu .= " SELECTED";   $first_found++;}
 				$first_id_menu .= " value=\"$row[0]-----$row[1]\">$row[0] - $row[1]</option>";
@@ -419,7 +420,7 @@ else
 				}
 
 			$second_id_menu .= "<option";
-			if ($stage == 'PHONES')
+			if ( ($stage == 'PHONES') and ($LOGmodify_phones > 0) )
 				{
 				if ($second_id == "$row[0]-----$row[1]") {$second_id_menu .= " SELECTED";   $second_found++;}
 				$second_id_menu .= " value=\"$row[0]-----$row[1]\">$row[0] - $row[1]</option>";
@@ -457,7 +458,7 @@ else
 		if ( (strlen($first_id) > 0) and (strlen($second_id) > 0) )
 			{
 			$stmtA='';   $stmtAA='';   $countAA='';   $stmtAAA='';   $countAAA='';   $stmtAAAA='';   $countAAAA='';   $stmtAAAAA='';   $countAAAAA='';
-			if ($stage == 'CAMPAIGNS')		
+			if ( ($stage == 'CAMPAIGNS') and ($LOGmodify_campaigns > 0) )
 				{
 				$stmtA="SELECT * from vicidial_campaigns where campaign_id='$first_id' $LOGallowed_campaignsSQL;";
 				$stmtAA="SELECT * from vicidial_campaign_statuses where campaign_id='$first_id' $LOGallowed_campaignsSQL order by status;";
@@ -469,21 +470,23 @@ else
 				$stmtAAAAA="SELECT * from vicidial_pause_codes where campaign_id='$first_id' $LOGallowed_campaignsSQL order by pause_code;";
 				$countAAAAA='campaign pause codes';
 				}
-			if ($stage == 'LISTS')			
+			if ( ($stage == 'LISTS') and ($LOGmodify_lists > 0) )
 				{
 				$stmtA="SELECT * from vicidial_lists where list_id='$first_id' $LOGallowed_campaignsSQL;";
 				$stmtAA="SELECT * from vicidial_lists_fields where list_id='$first_id' order by field_label;";
 				$countAA='custom list fields';
 				}
-			if ($stage == 'IN-GROUPS')		{$stmtA="SELECT * from vicidial_inbound_groups where group_id='$first_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'DIDS')			{$stmtA="SELECT * from vicidial_inbound_dids where did_pattern='$first_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'CALLMENUS')		
+			if ( ($stage == 'IN-GROUPS') and ($LOGmodify_ingroups > 0) )
+				{$stmtA="SELECT * from vicidial_inbound_groups where group_id='$first_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'DIDS') and ($LOGmodify_inbound_dids > 0) )
+				{$stmtA="SELECT * from vicidial_inbound_dids where did_pattern='$first_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'CALLMENUS') and ($LOGmodify_inbound_dids > 0) )
 				{
 				$stmtA="SELECT * from vicidial_call_menu where menu_id='$first_id' $LOGadmin_viewable_groupsSQL;";
 				$stmtAA="SELECT * from vicidial_call_menu_options where menu_id='$first_id' order by option_value limit 20;";
 				$countAA='options';
 				}
-			if ($stage == 'USERS')			
+			if ( ($stage == 'USERS') and ($LOGmodify_users > 0) )
 				{
 				$stmtA="SELECT * from vicidial_users where user='$first_id' $LOGadmin_viewable_groupsSQL;";
 				$stmtAA="SELECT * from vicidial_campaign_agents where user='$first_id' order by campaign_id limit 1000;";
@@ -491,18 +494,21 @@ else
 				$stmtAAA="SELECT * from vicidial_inbound_group_agents where user='$first_id' order by group_id limit 1000;";
 				$countAAA='user in-group settings';
 				}
-			if ($stage == 'USER-GROUPS')	{$stmtA="SELECT * from vicidial_user_groups where user_group='$first_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'PHONES')			
+			if ( ($stage == 'USER-GROUPS') and ($LOGmodify_usergroups > 0) )
+				{$stmtA="SELECT * from vicidial_user_groups where user_group='$first_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'PHONES') and ($LOGmodify_phones > 0) )
 				{
 				$first_id_ARY = explode('-----',$first_id);
 				$stmtA="SELECT * from phones where extension='$first_id_ARY[0]'and server_ip='$first_id_ARY[1]' $LOGadmin_viewable_groupsSQL;";
 				}
-			if ($stage == 'SERVERS')		{$stmtA="SELECT * from servers where server_ip='$first_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'SHIFTS')			{$stmtA="SELECT * from vicidial_shifts where shift_id='$first_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'SERVERS') and ($LOGmodify_servers > 0) )
+				{$stmtA="SELECT * from servers where server_ip='$first_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'SHIFTS') and ($LOGmodify_shifts > 0) )
+				{$stmtA="SELECT * from vicidial_shifts where shift_id='$first_id' $LOGadmin_viewable_groupsSQL;";}
 
 
 			$stmtB='';   $stmtBB='';   $countBB='';   $stmtBBB='';   $countBBB='';   $stmtBBBB='';   $countBBBB='';
-			if ($stage == 'CAMPAIGNS')		
+			if ( ($stage == 'CAMPAIGNS') and ($LOGmodify_campaigns > 0) )
 				{
 				$stmtB="SELECT * from vicidial_campaigns where campaign_id='$second_id' $LOGallowed_campaignsSQL;";
 				$stmtBB="SELECT * from vicidial_campaign_statuses where campaign_id='$second_id' $LOGallowed_campaignsSQL order by status;";
@@ -514,21 +520,23 @@ else
 				$stmtBBBBB="SELECT * from vicidial_pause_codes where campaign_id='$second_id' $LOGallowed_campaignsSQL order by pause_code;";
 				$countBBBBB='campaign pause codes';
 				}
-			if ($stage == 'LISTS')			
+			if ( ($stage == 'LISTS') and ($LOGmodify_lists > 0) )
 				{
 				$stmtB="SELECT * from vicidial_lists where list_id='$second_id' $LOGallowed_campaignsSQL;";
 				$stmtBB="SELECT * from vicidial_lists_fields where list_id='$second_id' order by field_label;";
 				$countBB='custom list fields';
 				}
-			if ($stage == 'IN-GROUPS')		{$stmtB="SELECT * from vicidial_inbound_groups where group_id='$second_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'DIDS')			{$stmtB="SELECT * from vicidial_inbound_dids where did_pattern='$second_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'CALLMENUS')		
+			if ( ($stage == 'IN-GROUPS') and ($LOGmodify_ingroups > 0) )
+				{$stmtB="SELECT * from vicidial_inbound_groups where group_id='$second_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'DIDS') and ($LOGmodify_inbound_dids > 0) )
+				{$stmtB="SELECT * from vicidial_inbound_dids where did_pattern='$second_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'CALLMENUS') and ($LOGmodify_inbound_dids > 0) )
 				{
 				$stmtB="SELECT * from vicidial_call_menu where menu_id='$second_id' $LOGadmin_viewable_groupsSQL;";
 				$stmtBB="SELECT * from vicidial_call_menu_options where menu_id='$second_id' order by option_value limit 20;";
 				$countBB='options';
 				}
-			if ($stage == 'USERS')			
+			if ( ($stage == 'USERS') and ($LOGmodify_users > 0) )
 				{
 				$stmtB="SELECT * from vicidial_users where user='$second_id' $LOGadmin_viewable_groupsSQL;";
 				$stmtBB="SELECT * from vicidial_campaign_agents where user='$second_id' order by campaign_id limit 1000;";
@@ -536,14 +544,17 @@ else
 				$stmtBBB="SELECT * from vicidial_inbound_group_agents where user='$second_id' order by group_id limit 1000;";
 				$countBBB='user in-group settings';
 				}
-			if ($stage == 'USER-GROUPS')	{$stmtB="SELECT * from vicidial_user_groups where user_group='$second_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'PHONES')			
+			if ( ($stage == 'USER-GROUPS') and ($LOGmodify_usergroups > 0) )
+				{$stmtB="SELECT * from vicidial_user_groups where user_group='$second_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'PHONES') and ($LOGmodify_phones > 0) )
 				{
 				$second_id_ARY = explode('-----',$second_id);
 				$stmtB="SELECT * from phones where extension='$second_id_ARY[0]'and server_ip='$second_id_ARY[1]' $LOGadmin_viewable_groupsSQL;";
 				}
-			if ($stage == 'SERVERS')		{$stmtB="SELECT * from servers where server_ip='$second_id' $LOGadmin_viewable_groupsSQL;";}
-			if ($stage == 'SHIFTS')			{$stmtB="SELECT * from vicidial_shifts where shift_id='$second_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'SERVERS') and ($LOGmodify_servers > 0) )
+				{$stmtB="SELECT * from servers where server_ip='$second_id' $LOGadmin_viewable_groupsSQL;";}
+			if ( ($stage == 'SHIFTS') and ($LOGmodify_shifts > 0) )
+				{$stmtB="SELECT * from vicidial_shifts where shift_id='$second_id' $LOGadmin_viewable_groupsSQL;";}
 
 			if ( (strlen($stmtA) > 10) and (strlen($stmtB) > 10) )
 				{
@@ -558,7 +569,7 @@ else
 						{
 						$field_info = mysqli_fetch_field($rslt);
 						$col = "{$field_info->name}";
-						if ($col != 'pass_hash')
+						if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 							{$first_text .= $col . "='" . $row[$col] . "' \n";}
 						}
 					$i++;
@@ -575,7 +586,7 @@ else
 						{
 						$field_info = mysqli_fetch_field($rslt);
 						$col = "{$field_info->name}";
-						if ($col != 'pass_hash')
+						if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 							{$second_text .= $col . "='" . $row[$col] . "' \n";}
 						}
 					$i++;
@@ -608,7 +619,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$first_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
@@ -642,7 +653,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$second_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
@@ -678,7 +689,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$first_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
@@ -712,7 +723,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$second_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
@@ -748,7 +759,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$first_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
@@ -782,7 +793,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$second_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
@@ -818,7 +829,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$first_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
@@ -852,7 +863,7 @@ else
 							{
 							$col=$field_name_ARY[$j];
 							$value=$row[$j];
-							if ($col != 'pass_hash')
+							if ( ($col != 'pass_hash') and ($col != 'pass') and ($col != 'phone_pass') and ($col != 'qc_pass') and ($col != 'conf_secret') and ($col != 'ASTmgrSECRET') and ($col != 'login_pass') and ($col != 'DBX_pass') and ($col != 'DBY_pass') )
 								{$second_text .= $col . "='" . $value . "' \n";}
 							if ($DB) {echo "$i   Fields: $fields|J: $j|col: $col|value: $value\n";}
 							$j++;
