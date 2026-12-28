@@ -26,10 +26,11 @@
 # 210825-0838 - Fix for security issue
 # 220219-0137 - Added allow_web_debug system setting
 # 260303-0720 - Code updates for PHP8 compatibility
+# 261228-0829 - Variable filtering
 #
 
-$version = '2.14-14';
-$build = '260303-0720';
+$version = '2.14-15';
+$build = '261228-0829';
 $php_script = 'vdc_script_dispo_example.php';
 
 require_once("dbconnect_mysqli.php");
@@ -398,7 +399,7 @@ $session_id = preg_replace('/[^0-9]/','',$session_id);
 # $question = preg_replace("/\'|\"|\\\\|;/","",$question);
 # $answer = preg_replace("/\'|\"|\\\\|;/","",$answer);
 $status = preg_replace("/\'|\"|\\\\|;/","",$status);
-$entry_list_id = preg_replace("/^0-9]/",'',$entry_list_id);
+$entry_list_id = preg_replace("/[^0-9]/",'',$entry_list_id);
 # $notesid = preg_replace('/[^0-9]/', '', $notesid);
 # $server_ip = preg_replace('/[^-\.\:\_0-9a-zA-Z]/','',$server_ip);
 # $session_id = preg_replace('/[^0-9]/','',$session_id);
