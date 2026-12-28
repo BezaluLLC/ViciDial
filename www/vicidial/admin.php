@@ -7824,12 +7824,13 @@ if ($SSscript_remove_js > 0)
 # 261204-2014 - Added custom 6-10 fields for in-groups and campaigns
 # 261213-2307 - Killed sipsak functionality
 # 261220-0120 - Permissions fixes
+# 261228-1330 - Permissions fixes
 #
 
 # make sure you have added a user to the vicidial_users MySQL table with at least user_level 9 to access this page the first time
 
-$admin_version = '2.14-973a';
-$build = '261220-0120';
+$admin_version = '2.14-974a';
+$build = '261228-1330';
 
 $STARTtime = date("U");
 $SQLdate = date("Y-m-d H:i:s");
@@ -9868,253 +9869,255 @@ if ($ADD==73)
 ######################
 if ($ADD==7111111)
 	{
-	##### TEST VARIABLES #####
-	$vendor_lead_code = 'VENDOR:LEAD;CODE';
-	$list_id = 'LISTID';
-	$list_name = 'LISTNAME';
-	$list_description = 'LISTDESCRIPTION';
-	$gmt_offset_now = 'GMTOFFSET';
-	$phone_code = '1';
-	$phone_number = '7275551212';
-	$title = 'Mr.';
-	$first_name = 'JOHN';
-	$middle_initial = 'Q';
-	$last_name = 'PUBLIC';
-	$address1 = '1234 Main St.';
-	$address2 = 'Apt. 3';
-	$address3 = 'ADDRESS3';
-	$city = 'CHICAGO';
-	$state = 'IL';
-	$province = 'PROVINCE';
-	$postal_code = '33760';
-	$country_code = 'USA';
-	$gender = 'M';
-	$date_of_birth = '1970-01-01';
-	$alt_phone = '3125551111';
-	$email = 'test@test.com';
-	$security_phrase = 'SECUTIRY';
-	$comments = 'COMMENTS FIELD';
-	$RGfullname = 'JOE AGENT';
-	$RGagent_email = 'Joe@agent.com';
-	$RGuser = '6666';
-	$RGlead_id = '1234';
-	$RGcampaign = 'TESTCAMP';
-	$RGphone_login = 'gs102';
-	$RGgroup = 'TESTCAMP';
-	$RGchannel_group = 'TESTCAMP';
-	$RGSQLdate = date("Y-m-d H:i:s");
-	$RGepoch = date("U");
-	$RGuniqueid = '1163095830.4136';
-	$RGcustomer_zap_channel = 'Zap/1-1';
-	$RGserver_ip = '10.10.10.15';
-	$RGSIPexten = 'SIP/gs102';
-	$RGsession_id = '8600051';
-	$RGdialed_number = '3125551111';
-	$RGdialed_label = 'ALT';
-	$RGrank = '99';
-	$RGowner = '6666';
-	$RGcamp_script = 'TESTSCRIPT';
-	$RGin_script = '';
-	$script_width = '600';
-	$script_height = '400';
-	$recording_filename = '20091204-1639_6666_7275551212';
-	$recording_id = '1235';
-	$user_custom_one = 'custom one';
-	$user_custom_two = 'custom two';
-	$user_custom_three = 'custom three';
-	$user_custom_four = 'custom four';
-	$user_custom_five = 'custom five';
-	$preset_number_a = 'preset_a';
-	$preset_number_b = 'preset_b';
-	$preset_number_c = 'preset_c';
-	$preset_number_d = 'preset_d';
-	$preset_number_e = 'preset_e';
-	$preset_number_f = 'preset_f';
-	$preset_dtmf_a = 'preset_dtmf_a';
-	$preset_dtmf_b = 'preset_dtmf_b';
-	$did_id = 'did_id';
-	$did_extension = 'did_extension';
-	$did_pattern = 'did_pattern';
-	$did_description = 'did_description';
-	$closecallid = 'closecallid';
-	$xfercallid = 'xfercallid';
-	$agent_log_id = 'agent_log_id';
-	$entry_list_id = 'entry_list_id';
-	$call_id = 'call_id';
-	$user_group = 'user_group';
-	$called_count = '2';
-
-	echo "</head>\n";
-	echo "<BODY BGCOLOR=white marginheight=0 marginwidth=0 leftmargin=0 topmargin=0>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	$stmt="SELECT script_id,script_name,script_comments,script_text,active,script_color from vicidial_scripts where script_id='$script_id' $LOGadmin_viewable_groupsSQL;";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$row=mysqli_fetch_row($rslt);
-	$script_name =		$row[1];
-	$script_text =		stripslashes($row[3]);
-	$script_color =		$row[5];
-
-	if (preg_match('/iframe src/i',$script_text))
+	if ($LOGmodify_scripts==1)
 		{
-		$vendor_lead_code = preg_replace('/\s/i', '+',$vendor_lead_code);
-		$list_id = preg_replace('/\s/i', '+',$list_id);
-		$list_name = preg_replace('/\s/i', '+',$list_name);
-		$list_description = preg_replace('/\s/i', '+',$list_description);
-		$gmt_offset_now = preg_replace('/\s/i', '+',$gmt_offset_now);
-		$phone_code = preg_replace('/\s/i', '+',$phone_code);
-		$phone_number = preg_replace('/\s/i', '+',$phone_number);
-		$title = preg_replace('/\s/i', '+',$title);
-		$first_name = preg_replace('/\s/i', '+',$first_name);
-		$middle_initial = preg_replace('/\s/i', '+',$middle_initial);
-		$last_name = preg_replace('/\s/i', '+',$last_name);
-		$address1 = preg_replace('/\s/i', '+',$address1);
-		$address2 = preg_replace('/\s/i', '+',$address2);
-		$address3 = preg_replace('/\s/i', '+',$address2);
-		$city = preg_replace('/\s/i', '+',$city);
-		$state = preg_replace('/\s/i', '+',$state);
-		$province = preg_replace('/\s/i', '+',$province);
-		$postal_code = preg_replace('/\s/i', '+',$postal_code);
-		$country_code = preg_replace('/\s/i', '+',$country_code);
-		$gender = preg_replace('/\s/i', '+',$gender);
-		$date_of_birth = preg_replace('/\s/i', '+',$date_of_birth);
-		$alt_phone = preg_replace('/\s/i', '+',$alt_phone);
-		$email = preg_replace('/\s/i', '+',$email);
-		$security_phrase = preg_replace('/\s/i', '+',$security_phrase);
-		$comments = preg_replace('/\s/i', '+',$comments);
-		$source_id = preg_replace('/\s/i', '+',$source_id);
-		$RGfullname = preg_replace('/\s/i', '+',$RGfullname);
-		$RGagent_email = preg_replace('/\s/i', '+',$RGagent_email);
-		$RGuser = preg_replace('/\s/i', '+',$RGuser);
-		$RGlead_id = preg_replace('/\s/i', '+',$RGlead_id);
-		$RGcampaign = preg_replace('/\s/i', '+',$RGcampaign);
-		$RGphone_login = preg_replace('/\s/i', '+',$RGphone_login);
-		$RGgroup = preg_replace('/\s/i', '+',$RGgroup);
-		$RGchannel_group = preg_replace('/\s/i', '+',$RGchannel_group);
-		$RGSQLdate = preg_replace('/\s/i', '+',$RGSQLdate);
-		$RGepoch = preg_replace('/\s/i', '+',$RGepoch);
-		$RGuniqueid = preg_replace('/\s/i', '+',$RGuniqueid);
-		$RGcustomer_zap_channel = preg_replace('/\s/i', '+',$RGcustomer_zap_channel);
-		$RGserver_ip = preg_replace('/\s/i', '+',$RGserver_ip);
-		$RGSIPexten = preg_replace('/\s/i', '+',$RGSIPexten);
-		$RGsession_id = preg_replace('/\s/i', '+',$RGsession_id);
-		$RGdialed_number = preg_replace('/\s/i', '+',$RGdialed_number);
-		$RGdialed_label = preg_replace('/\s/i', '+',$RGdialed_label);
-		$RGrank = preg_replace('/\s/i', '+',$RGrank);
-		$RGowner = preg_replace('/\s/i', '+',$RGowner);
-		$RGcamp_script = preg_replace('/\s/i', '+',$RGcamp_script);
-		$RGin_script = preg_replace('/\s/i', '+',$RGin_script);
-		$script_width = preg_replace('/\s/i', '+',$script_width);
-		$script_height = preg_replace('/\s/i', '+',$script_height);
-		$recording_filename = preg_replace('/\s/i', '+',$recording_filename);
-		$recording_id = preg_replace('/\s/i', '+',$recording_id);
-		$user_custom_one = preg_replace('/\s/i', '+',$user_custom_one);
-		$user_custom_two = preg_replace('/\s/i', '+',$user_custom_two);
-		$user_custom_three = preg_replace('/\s/i', '+',$user_custom_three);
-		$user_custom_four = preg_replace('/\s/i', '+',$user_custom_four);
-		$user_custom_five = preg_replace('/\s/i', '+',$user_custom_five);
-		$preset_number_a = preg_replace('/\s/i', '+',$preset_number_a);
-		$preset_number_b = preg_replace('/\s/i', '+',$preset_number_b);
-		$preset_number_c = preg_replace('/\s/i', '+',$preset_number_c);
-		$preset_number_d = preg_replace('/\s/i', '+',$preset_number_d);
-		$preset_number_e = preg_replace('/\s/i', '+',$preset_number_e);
-		$preset_number_f = preg_replace('/\s/i', '+',$preset_number_f);
-		$preset_dtmf_a = preg_replace('/\s/i', '+',$preset_dtmf_a);
-		$preset_dtmf_b = preg_replace('/\s/i', '+',$preset_dtmf_b);
-		$did_description = preg_replace('/\s/i', '+',$did_description);
+		##### TEST VARIABLES #####
+		$vendor_lead_code = 'VENDOR:LEAD;CODE';
+		$list_id = 'LISTID';
+		$list_name = 'LISTNAME';
+		$list_description = 'LISTDESCRIPTION';
+		$gmt_offset_now = 'GMTOFFSET';
+		$phone_code = '1';
+		$phone_number = '7275551212';
+		$title = 'Mr.';
+		$first_name = 'JOHN';
+		$middle_initial = 'Q';
+		$last_name = 'PUBLIC';
+		$address1 = '1234 Main St.';
+		$address2 = 'Apt. 3';
+		$address3 = 'ADDRESS3';
+		$city = 'CHICAGO';
+		$state = 'IL';
+		$province = 'PROVINCE';
+		$postal_code = '33760';
+		$country_code = 'USA';
+		$gender = 'M';
+		$date_of_birth = '1970-01-01';
+		$alt_phone = '3125551111';
+		$email = 'test@test.com';
+		$security_phrase = 'SECUTIRY';
+		$comments = 'COMMENTS FIELD';
+		$RGfullname = 'JOE AGENT';
+		$RGagent_email = 'Joe@agent.com';
+		$RGuser = '6666';
+		$RGlead_id = '1234';
+		$RGcampaign = 'TESTCAMP';
+		$RGphone_login = 'gs102';
+		$RGgroup = 'TESTCAMP';
+		$RGchannel_group = 'TESTCAMP';
+		$RGSQLdate = date("Y-m-d H:i:s");
+		$RGepoch = date("U");
+		$RGuniqueid = '1163095830.4136';
+		$RGcustomer_zap_channel = 'Zap/1-1';
+		$RGserver_ip = '10.10.10.15';
+		$RGSIPexten = 'SIP/gs102';
+		$RGsession_id = '8600051';
+		$RGdialed_number = '3125551111';
+		$RGdialed_label = 'ALT';
+		$RGrank = '99';
+		$RGowner = '6666';
+		$RGcamp_script = 'TESTSCRIPT';
+		$RGin_script = '';
+		$script_width = '600';
+		$script_height = '400';
+		$recording_filename = '20091204-1639_6666_7275551212';
+		$recording_id = '1235';
+		$user_custom_one = 'custom one';
+		$user_custom_two = 'custom two';
+		$user_custom_three = 'custom three';
+		$user_custom_four = 'custom four';
+		$user_custom_five = 'custom five';
+		$preset_number_a = 'preset_a';
+		$preset_number_b = 'preset_b';
+		$preset_number_c = 'preset_c';
+		$preset_number_d = 'preset_d';
+		$preset_number_e = 'preset_e';
+		$preset_number_f = 'preset_f';
+		$preset_dtmf_a = 'preset_dtmf_a';
+		$preset_dtmf_b = 'preset_dtmf_b';
+		$did_id = 'did_id';
+		$did_extension = 'did_extension';
+		$did_pattern = 'did_pattern';
+		$did_description = 'did_description';
+		$closecallid = 'closecallid';
+		$xfercallid = 'xfercallid';
+		$agent_log_id = 'agent_log_id';
+		$entry_list_id = 'entry_list_id';
+		$call_id = 'call_id';
+		$user_group = 'user_group';
+		$called_count = '2';
+
+		echo "</head>\n";
+		echo "<BODY BGCOLOR=white marginheight=0 marginwidth=0 leftmargin=0 topmargin=0>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		$stmt="SELECT script_id,script_name,script_comments,script_text,active,script_color from vicidial_scripts where script_id='$script_id' $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		$script_name =		$row[1];
+		$script_text =		stripslashes($row[3]);
+		$script_color =		$row[5];
+
+		if (preg_match('/iframe src/i',$script_text))
+			{
+			$vendor_lead_code = preg_replace('/\s/i', '+',$vendor_lead_code);
+			$list_id = preg_replace('/\s/i', '+',$list_id);
+			$list_name = preg_replace('/\s/i', '+',$list_name);
+			$list_description = preg_replace('/\s/i', '+',$list_description);
+			$gmt_offset_now = preg_replace('/\s/i', '+',$gmt_offset_now);
+			$phone_code = preg_replace('/\s/i', '+',$phone_code);
+			$phone_number = preg_replace('/\s/i', '+',$phone_number);
+			$title = preg_replace('/\s/i', '+',$title);
+			$first_name = preg_replace('/\s/i', '+',$first_name);
+			$middle_initial = preg_replace('/\s/i', '+',$middle_initial);
+			$last_name = preg_replace('/\s/i', '+',$last_name);
+			$address1 = preg_replace('/\s/i', '+',$address1);
+			$address2 = preg_replace('/\s/i', '+',$address2);
+			$address3 = preg_replace('/\s/i', '+',$address2);
+			$city = preg_replace('/\s/i', '+',$city);
+			$state = preg_replace('/\s/i', '+',$state);
+			$province = preg_replace('/\s/i', '+',$province);
+			$postal_code = preg_replace('/\s/i', '+',$postal_code);
+			$country_code = preg_replace('/\s/i', '+',$country_code);
+			$gender = preg_replace('/\s/i', '+',$gender);
+			$date_of_birth = preg_replace('/\s/i', '+',$date_of_birth);
+			$alt_phone = preg_replace('/\s/i', '+',$alt_phone);
+			$email = preg_replace('/\s/i', '+',$email);
+			$security_phrase = preg_replace('/\s/i', '+',$security_phrase);
+			$comments = preg_replace('/\s/i', '+',$comments);
+			$source_id = preg_replace('/\s/i', '+',$source_id);
+			$RGfullname = preg_replace('/\s/i', '+',$RGfullname);
+			$RGagent_email = preg_replace('/\s/i', '+',$RGagent_email);
+			$RGuser = preg_replace('/\s/i', '+',$RGuser);
+			$RGlead_id = preg_replace('/\s/i', '+',$RGlead_id);
+			$RGcampaign = preg_replace('/\s/i', '+',$RGcampaign);
+			$RGphone_login = preg_replace('/\s/i', '+',$RGphone_login);
+			$RGgroup = preg_replace('/\s/i', '+',$RGgroup);
+			$RGchannel_group = preg_replace('/\s/i', '+',$RGchannel_group);
+			$RGSQLdate = preg_replace('/\s/i', '+',$RGSQLdate);
+			$RGepoch = preg_replace('/\s/i', '+',$RGepoch);
+			$RGuniqueid = preg_replace('/\s/i', '+',$RGuniqueid);
+			$RGcustomer_zap_channel = preg_replace('/\s/i', '+',$RGcustomer_zap_channel);
+			$RGserver_ip = preg_replace('/\s/i', '+',$RGserver_ip);
+			$RGSIPexten = preg_replace('/\s/i', '+',$RGSIPexten);
+			$RGsession_id = preg_replace('/\s/i', '+',$RGsession_id);
+			$RGdialed_number = preg_replace('/\s/i', '+',$RGdialed_number);
+			$RGdialed_label = preg_replace('/\s/i', '+',$RGdialed_label);
+			$RGrank = preg_replace('/\s/i', '+',$RGrank);
+			$RGowner = preg_replace('/\s/i', '+',$RGowner);
+			$RGcamp_script = preg_replace('/\s/i', '+',$RGcamp_script);
+			$RGin_script = preg_replace('/\s/i', '+',$RGin_script);
+			$script_width = preg_replace('/\s/i', '+',$script_width);
+			$script_height = preg_replace('/\s/i', '+',$script_height);
+			$recording_filename = preg_replace('/\s/i', '+',$recording_filename);
+			$recording_id = preg_replace('/\s/i', '+',$recording_id);
+			$user_custom_one = preg_replace('/\s/i', '+',$user_custom_one);
+			$user_custom_two = preg_replace('/\s/i', '+',$user_custom_two);
+			$user_custom_three = preg_replace('/\s/i', '+',$user_custom_three);
+			$user_custom_four = preg_replace('/\s/i', '+',$user_custom_four);
+			$user_custom_five = preg_replace('/\s/i', '+',$user_custom_five);
+			$preset_number_a = preg_replace('/\s/i', '+',$preset_number_a);
+			$preset_number_b = preg_replace('/\s/i', '+',$preset_number_b);
+			$preset_number_c = preg_replace('/\s/i', '+',$preset_number_c);
+			$preset_number_d = preg_replace('/\s/i', '+',$preset_number_d);
+			$preset_number_e = preg_replace('/\s/i', '+',$preset_number_e);
+			$preset_number_f = preg_replace('/\s/i', '+',$preset_number_f);
+			$preset_dtmf_a = preg_replace('/\s/i', '+',$preset_dtmf_a);
+			$preset_dtmf_b = preg_replace('/\s/i', '+',$preset_dtmf_b);
+			$did_description = preg_replace('/\s/i', '+',$did_description);
+			}
+
+		$script_text = preg_replace('/\-\-A\-\-vendor_lead_code\-\-B\-\-/i', "$vendor_lead_code",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-list_id\-\-B\-\-/i', "$list_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-list_name\-\-B\-\-/i', "$list_name",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-list_description\-\-B\-\-/i', "$list_description",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-gmt_offset_now\-\-B\-\-/i', "$gmt_offset_now",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-phone_code\-\-B\-\-/i', "$phone_code",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-phone_number\-\-B\-\-/i', "$phone_number",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-title\-\-B\-\-/i', "$title",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-first_name\-\-B\-\-/i', "$first_name",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-middle_initial\-\-B\-\-/i', "$middle_initial",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-last_name\-\-B\-\-/i', "$last_name",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-address1\-\-B\-\-/i', "$address1",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-address2\-\-B\-\-/i', "$address2",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-address3\-\-B\-\-/i', "$address3",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-city\-\-B\-\-/i', "$city",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-state\-\-B\-\-/i', "$state",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-province\-\-B\-\-/i', "$province",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-postal_code\-\-B\-\-/i', "$postal_code",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-country_code\-\-B\-\-/i', "$country_code",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-gender\-\-B\-\-/i', "$gender",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-date_of_birth\-\-B\-\-/i', "$date_of_birth",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-alt_phone\-\-B\-\-/i', "$alt_phone",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-email\-\-B\-\-/i', "$email",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-security_phrase\-\-B\-\-/i', "$security_phrase",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-comments\-\-B\-\-/i', "$comments",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-source_id\-\-B\-\-/i', "$source_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-fullname\-\-B\-\-/i', "$RGfullname",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-agent_email\-\-B\-\-/i', "$RGagent_email",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-fronter\-\-B\-\-/i', "$RGuser",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-user\-\-B\-\-/i', "$RGuser",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-lead_id\-\-B\-\-/i', "$RGlead_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-campaign\-\-B\-\-/i', "$RGcampaign",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-phone_login\-\-B\-\-/i', "$RGphone_login",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-group\-\-B\-\-/i', "$RGgroup",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-channel_group\-\-B\-\-/i', "$RGchannel_group",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-SQLdate\-\-B\-\-/i', "$RGSQLdate",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-epoch\-\-B\-\-/i', "$RGepoch",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-uniqueid\-\-B\-\-/i', "$RGuniqueid",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-customer_zap_channel\-\-B\-\-/i', "$RGcustomer_zap_channel",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-server_ip\-\-B\-\-/i', "$RGserver_ip",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-SIPexten\-\-B\-\-/i', "$RGSIPexten",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-session_id\-\-B\-\-/i', "$RGsession_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-dialed_number\-\-B\-\-/i', "$RGdialed_number",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-dialed_label\-\-B\-\-/i', "$RGdialed_label",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-rank\-\-B\-\-/i', "$RGrank",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-owner\-\-B\-\-/i', "$RGowner",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-camp_script\-\-B\-\-/i', "$RGcamp_script",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-in_script\-\-B\-\-/i', "$RGin_script",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-script_width\-\-B\-\-/i', "$script_width",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-script_height\-\-B\-\-/i', "$script_height",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-recording_filename\-\-B\-\-/i', "$recording_filename",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-recording_id\-\-B\-\-/i', "$recording_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-user_custom_one\-\-B\-\-/i', "$user_custom_one",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-user_custom_two\-\-B\-\-/i', "$user_custom_two",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-user_custom_three\-\-B\-\-/i', "$user_custom_three",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-user_custom_four\-\-B\-\-/i', "$user_custom_four",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-user_custom_five\-\-B\-\-/i', "$user_custom_five",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_number_a\-\-B\-\-/i', "$preset_number_a",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_number_b\-\-B\-\-/i', "$preset_number_b",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_number_c\-\-B\-\-/i', "$preset_number_c",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_number_d\-\-B\-\-/i', "$preset_number_d",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_number_e\-\-B\-\-/i', "$preset_number_e",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_number_f\-\-B\-\-/i', "$preset_number_f",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_dtmf_a\-\-B\-\-/i', "$preset_dtmf_a",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-preset_dtmf_b\-\-B\-\-/i', "$preset_dtmf_b",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-did_id\-\-B\-\-/i', "$did_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-did_extension\-\-B\-\-/i', "$RGdid_extension",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-did_pattern\-\-B\-\-/i', "$did_pattern",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-did_description\-\-B\-\-/i', "$RGdid_description",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-closecallid\-\-B\-\-/i', "$closecallid",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-xfercallid\-\-B\-\-/i', "$xfercallid",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-agent_log_id\-\-B\-\-/i', "$agent_log_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-entry_list_id\-\-B\-\-/i', "$entry_list_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-call_id\-\-B\-\-/i', "$call_id",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-user_group\-\-B\-\-/i', "$user_group",$script_text);
+		$script_text = preg_replace('/\-\-A\-\-called_count\-\-B\-\-/i', "$called_count",$script_text);
+		$script_text = preg_replace('/\n/i', "<BR>",$script_text);
+
+
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		echo _QXZ("Preview Script").": $script_id<BR>\n";
+		echo "<TABLE WIDTH=600";
+		if (strlen($script_color)>1) {echo " bgcolor=\"$script_color\"";}
+		echo "><TR><TD>\n";
+		echo "<center><B>$script_name</B><BR></center>\n";
+		echo "$script_text\n";
+		echo "</TD></TR></TABLE></center>\n";
+
+		echo "</BODY></HTML>\n";
 		}
-
-	$script_text = preg_replace('/\-\-A\-\-vendor_lead_code\-\-B\-\-/i', "$vendor_lead_code",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-list_id\-\-B\-\-/i', "$list_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-list_name\-\-B\-\-/i', "$list_name",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-list_description\-\-B\-\-/i', "$list_description",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-gmt_offset_now\-\-B\-\-/i', "$gmt_offset_now",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-phone_code\-\-B\-\-/i', "$phone_code",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-phone_number\-\-B\-\-/i', "$phone_number",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-title\-\-B\-\-/i', "$title",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-first_name\-\-B\-\-/i', "$first_name",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-middle_initial\-\-B\-\-/i', "$middle_initial",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-last_name\-\-B\-\-/i', "$last_name",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-address1\-\-B\-\-/i', "$address1",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-address2\-\-B\-\-/i', "$address2",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-address3\-\-B\-\-/i', "$address3",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-city\-\-B\-\-/i', "$city",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-state\-\-B\-\-/i', "$state",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-province\-\-B\-\-/i', "$province",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-postal_code\-\-B\-\-/i', "$postal_code",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-country_code\-\-B\-\-/i', "$country_code",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-gender\-\-B\-\-/i', "$gender",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-date_of_birth\-\-B\-\-/i', "$date_of_birth",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-alt_phone\-\-B\-\-/i', "$alt_phone",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-email\-\-B\-\-/i', "$email",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-security_phrase\-\-B\-\-/i', "$security_phrase",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-comments\-\-B\-\-/i', "$comments",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-source_id\-\-B\-\-/i', "$source_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-fullname\-\-B\-\-/i', "$RGfullname",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-agent_email\-\-B\-\-/i', "$RGagent_email",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-fronter\-\-B\-\-/i', "$RGuser",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-user\-\-B\-\-/i', "$RGuser",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-lead_id\-\-B\-\-/i', "$RGlead_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-campaign\-\-B\-\-/i', "$RGcampaign",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-phone_login\-\-B\-\-/i', "$RGphone_login",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-group\-\-B\-\-/i', "$RGgroup",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-channel_group\-\-B\-\-/i', "$RGchannel_group",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-SQLdate\-\-B\-\-/i', "$RGSQLdate",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-epoch\-\-B\-\-/i', "$RGepoch",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-uniqueid\-\-B\-\-/i', "$RGuniqueid",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-customer_zap_channel\-\-B\-\-/i', "$RGcustomer_zap_channel",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-server_ip\-\-B\-\-/i', "$RGserver_ip",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-SIPexten\-\-B\-\-/i', "$RGSIPexten",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-session_id\-\-B\-\-/i', "$RGsession_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-dialed_number\-\-B\-\-/i', "$RGdialed_number",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-dialed_label\-\-B\-\-/i', "$RGdialed_label",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-rank\-\-B\-\-/i', "$RGrank",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-owner\-\-B\-\-/i', "$RGowner",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-camp_script\-\-B\-\-/i', "$RGcamp_script",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-in_script\-\-B\-\-/i', "$RGin_script",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-script_width\-\-B\-\-/i', "$script_width",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-script_height\-\-B\-\-/i', "$script_height",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-recording_filename\-\-B\-\-/i', "$recording_filename",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-recording_id\-\-B\-\-/i', "$recording_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-user_custom_one\-\-B\-\-/i', "$user_custom_one",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-user_custom_two\-\-B\-\-/i', "$user_custom_two",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-user_custom_three\-\-B\-\-/i', "$user_custom_three",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-user_custom_four\-\-B\-\-/i', "$user_custom_four",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-user_custom_five\-\-B\-\-/i', "$user_custom_five",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_number_a\-\-B\-\-/i', "$preset_number_a",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_number_b\-\-B\-\-/i', "$preset_number_b",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_number_c\-\-B\-\-/i', "$preset_number_c",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_number_d\-\-B\-\-/i', "$preset_number_d",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_number_e\-\-B\-\-/i', "$preset_number_e",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_number_f\-\-B\-\-/i', "$preset_number_f",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_dtmf_a\-\-B\-\-/i', "$preset_dtmf_a",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-preset_dtmf_b\-\-B\-\-/i', "$preset_dtmf_b",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-did_id\-\-B\-\-/i', "$did_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-did_extension\-\-B\-\-/i', "$RGdid_extension",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-did_pattern\-\-B\-\-/i', "$did_pattern",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-did_description\-\-B\-\-/i', "$RGdid_description",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-closecallid\-\-B\-\-/i', "$closecallid",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-xfercallid\-\-B\-\-/i', "$xfercallid",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-agent_log_id\-\-B\-\-/i', "$agent_log_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-entry_list_id\-\-B\-\-/i', "$entry_list_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-call_id\-\-B\-\-/i', "$call_id",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-user_group\-\-B\-\-/i', "$user_group",$script_text);
-	$script_text = preg_replace('/\-\-A\-\-called_count\-\-B\-\-/i', "$called_count",$script_text);
-	$script_text = preg_replace('/\n/i', "<BR>",$script_text);
-
-
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	echo _QXZ("Preview Script").": $script_id<BR>\n";
-	echo "<TABLE WIDTH=600";
-	if (strlen($script_color)>1) {echo " bgcolor=\"$script_color\"";}
-	echo "><TR><TD>\n";
-	echo "<center><B>$script_name</B><BR></center>\n";
-	echo "$script_text\n";
-	echo "</TD></TR></TABLE></center>\n";
-
-	echo "</BODY></HTML>\n";
-
 	exit;
 	}
 
@@ -10548,6 +10551,11 @@ if ($ADD==111)
 ######################
 if ($ADD==121)
 	{
+	if ( ($LOGmodify_leads != '1') and ($LOGmodify_leads != '3') )
+		{
+		echo _QXZ("You do not have permission to view this page")."\n";
+		exit;
+		}
 	### filter for DIGITS and NEWLINES
 	$phone_numbers = preg_replace('/[^X\n0-9]/', '',$phone_numbers);
 
@@ -10995,6 +11003,11 @@ if ($ADD==131)
 ######################
 if ($ADD==171)
 	{
+	if ( ($LOGmodify_leads != '1') and ($LOGmodify_leads != '3') )
+		{
+		echo _QXZ("You do not have permission to view this page")."\n";
+		exit;
+		}
 	### filter for Letters DIGITS and NEWLINES
 	if ($non_latin < 1)
 		{
@@ -12281,7 +12294,7 @@ if ($ADD==1211111111)
 		echo "<TABLE><TR><TD>\n";
 		echo "<img src=\"images/icon_calltimes.png\" alt=\"Holidays\" width=42 height=42> <FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-		echo "<br>"._QXZ("ADD NEW STATE CALL TIME")."<form action=$PHP_SELF method=POST name=vicidial_report id=vicidial_report>\n";
+		echo "<br>"._QXZ("ADD NEW HOLIDAY")."<form action=$PHP_SELF method=POST name=vicidial_report id=vicidial_report>\n";
 		echo "<input type=hidden name=ADD value=2211111111>\n";
 		echo "<center><TABLE width=$section_width cellspacing=3>\n";
 		echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("Holiday ID").": </td><td align=left><input type=text name=holiday_id size=20 maxlength=30> ("._QXZ("no spaces or punctuation").")$NWB#call_times-holiday_id$NWE</td></tr>\n";
@@ -12522,13 +12535,13 @@ if ($ADD==21222222222)
 	$source_server_ip=(isset($source_phone_array[1]) ? $source_phone_array[1] : "");
 	$new_extension = preg_replace('/[^_0-9\p{L}]/u','',$new_extension);
 
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_phones != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	 else
 		{
-		$stmt="SELECT count(*) from phones where extension='$source_extension' and server_ip='$source_server_ip';";
+		$stmt="SELECT count(*) from phones where extension='$source_extension' and server_ip='$source_server_ip' $LOGadmin_viewable_groupsSQL;";
 		$rslt=mysql_to_mysqli($stmt, $link);
 		$row=mysqli_fetch_row($rslt);
 		if ($row[0] < 1)
@@ -13509,12 +13522,17 @@ if ($ADD==12111111111111)
 ######################
 if ($ADD=="2")
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_users != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		if ( ( ($user_level >= $LOGuser_level) and ($LOGuser_level < 9) ) or ( ($LOGmodify_same_user_level < 1) and ($LOGuser_level > 8) and ($user_level > 8) ) )
+			{
+			echo _QXZ("ERROR: User level mismatch")."\n";
+			exit;
+			}
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_users' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -13833,12 +13851,25 @@ if ($ADD=="2")
 ######################
 if ($ADD=="2A")
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_users != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$user_level_check = "and user_level < $LOGuser_level";
+		if ( ($LOGmodify_same_user_level > 0) and ($LOGuser_level > 8) )
+			{$user_level_check = '';}
+
+		$stmt="SELECT count(*) from vicidial_users where user=\"$source_user_id\" $user_level_check $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("USER NOT ADDED - the source user does not exist").": $source_user_id \n";
+			exit;
+			}
+
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_users' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -13924,7 +13955,7 @@ if ($ADD=="2A")
 					$pass='';
 					}
 
-				$stmt="INSERT INTO vicidial_users (user,pass,full_name,user_level,user_group,phone_login,phone_pass,delete_users,delete_user_groups,delete_lists,delete_campaigns,delete_ingroups,delete_remote_agents,load_leads,campaign_detail,ast_admin_access,ast_delete_phones,delete_scripts,modify_leads,hotkeys_active,change_agent_campaign,agent_choose_ingroups,closer_campaigns,scheduled_callbacks,agentonly_callbacks,agentcall_manual,vicidial_recording,vicidial_transfers,delete_filters,alter_agent_interface_options,closer_default_blended,delete_call_times,modify_call_times,modify_users,modify_campaigns,modify_lists,modify_scripts,modify_filters,modify_ingroups,modify_usergroups,modify_remoteagents,modify_servers,view_reports,vicidial_recording_override,alter_custdata_override,qc_enabled,qc_user_level,qc_pass,qc_finish,qc_commit,add_timeclock_log,modify_timeclock_log,delete_timeclock_log,alter_custphone_override,vdc_agent_api_access,modify_inbound_dids,delete_inbound_dids,active,alert_enabled,download_lists,agent_shift_enforcement_override,manager_shift_enforcement_override,export_reports,delete_from_dnc,email,user_code,territory,allow_alerts,agent_choose_territories,custom_one,custom_two,custom_three,custom_four,custom_five,voicemail_id,agent_call_log_view_override,callcard_admin,agent_choose_blended,realtime_block_user_info,custom_fields_modify,force_change_password,agent_lead_search_override,modify_shifts,modify_phones,modify_carriers,modify_labels,modify_statuses,modify_voicemail,modify_audiostore,modify_moh,modify_tts,preset_contact_search,modify_contacts,modify_same_user_level,admin_hide_lead_data,admin_hide_phone_data,agentcall_email,agentcall_chat,modify_email_accounts,pass_hash,alter_admin_interface_options,max_inbound_calls,modify_custom_dialplans,wrapup_seconds_override,modify_languages,selected_language,user_choose_language,ignore_group_on_search,api_list_restrict,api_allowed_functions,lead_filter_id,admin_cf_show_hidden,user_hide_realtime,modify_colors,user_nickname,user_new_lead_limit,api_only_user,modify_auto_reports,modify_ip_lists,ignore_ip_list,ready_max_logout,export_gdpr_leads,access_recordings,pause_code_approval,max_hopper_calls,max_hopper_calls_hour,mute_recordings,hide_call_log_info,next_dial_my_callbacks,user_admin_redirect_url,max_inbound_filter_enabled,max_inbound_filter_statuses,max_inbound_filter_ingroups,max_inbound_filter_min_sec,status_group_id,mobile_number,two_factor_override,manual_dial_filter,user_location,download_invalid_files,user_group_two,modify_dial_prefix,inbound_credits,hci_enabled,manual_dial_lead_id,modify_settings_containers) SELECT \"$user\",\"$pass\",\"$full_name\",user_level,user_group,phone_login,phone_pass,delete_users,delete_user_groups,delete_lists,delete_campaigns,delete_ingroups,delete_remote_agents,load_leads,campaign_detail,ast_admin_access,ast_delete_phones,delete_scripts,modify_leads,hotkeys_active,change_agent_campaign,agent_choose_ingroups,closer_campaigns,scheduled_callbacks,agentonly_callbacks,agentcall_manual,vicidial_recording,vicidial_transfers,delete_filters,alter_agent_interface_options,closer_default_blended,delete_call_times,modify_call_times,modify_users,modify_campaigns,modify_lists,modify_scripts,modify_filters,modify_ingroups,modify_usergroups,modify_remoteagents,modify_servers,view_reports,vicidial_recording_override,alter_custdata_override,qc_enabled,qc_user_level,qc_pass,qc_finish,qc_commit,add_timeclock_log,modify_timeclock_log,delete_timeclock_log,alter_custphone_override,vdc_agent_api_access,modify_inbound_dids,delete_inbound_dids,active,alert_enabled,download_lists,agent_shift_enforcement_override,manager_shift_enforcement_override,export_reports,delete_from_dnc,email,user_code,territory,allow_alerts,agent_choose_territories,custom_one,custom_two,custom_three,custom_four,custom_five,voicemail_id,agent_call_log_view_override,callcard_admin,agent_choose_blended,realtime_block_user_info,custom_fields_modify,force_change_password,agent_lead_search_override,modify_shifts,modify_phones,modify_carriers,modify_labels,modify_statuses,modify_voicemail,modify_audiostore,modify_moh,modify_tts,preset_contact_search,modify_contacts,modify_same_user_level,admin_hide_lead_data,admin_hide_phone_data,agentcall_email,agentcall_chat,modify_email_accounts,\"$pass_hash\",alter_admin_interface_options,max_inbound_calls,modify_custom_dialplans,wrapup_seconds_override,modify_languages,selected_language,user_choose_language,ignore_group_on_search,api_list_restrict,api_allowed_functions,lead_filter_id,admin_cf_show_hidden,user_hide_realtime,modify_colors,user_nickname,user_new_lead_limit,api_only_user,modify_auto_reports,modify_ip_lists,ignore_ip_list,ready_max_logout,export_gdpr_leads,access_recordings,pause_code_approval,max_hopper_calls,max_hopper_calls_hour,mute_recordings,hide_call_log_info,next_dial_my_callbacks,user_admin_redirect_url,max_inbound_filter_enabled,max_inbound_filter_statuses,max_inbound_filter_ingroups,max_inbound_filter_min_sec,status_group_id,mobile_number,two_factor_override,manual_dial_filter,user_location,download_invalid_files,user_group_two,modify_dial_prefix,inbound_credits,hci_enabled,manual_dial_lead_id,modify_settings_containers from vicidial_users where user=\"$source_user_id\";";
+				$stmt="INSERT INTO vicidial_users (user,pass,full_name,user_level,user_group,phone_login,phone_pass,delete_users,delete_user_groups,delete_lists,delete_campaigns,delete_ingroups,delete_remote_agents,load_leads,campaign_detail,ast_admin_access,ast_delete_phones,delete_scripts,modify_leads,hotkeys_active,change_agent_campaign,agent_choose_ingroups,closer_campaigns,scheduled_callbacks,agentonly_callbacks,agentcall_manual,vicidial_recording,vicidial_transfers,delete_filters,alter_agent_interface_options,closer_default_blended,delete_call_times,modify_call_times,modify_users,modify_campaigns,modify_lists,modify_scripts,modify_filters,modify_ingroups,modify_usergroups,modify_remoteagents,modify_servers,view_reports,vicidial_recording_override,alter_custdata_override,qc_enabled,qc_user_level,qc_pass,qc_finish,qc_commit,add_timeclock_log,modify_timeclock_log,delete_timeclock_log,alter_custphone_override,vdc_agent_api_access,modify_inbound_dids,delete_inbound_dids,active,alert_enabled,download_lists,agent_shift_enforcement_override,manager_shift_enforcement_override,export_reports,delete_from_dnc,email,user_code,territory,allow_alerts,agent_choose_territories,custom_one,custom_two,custom_three,custom_four,custom_five,voicemail_id,agent_call_log_view_override,callcard_admin,agent_choose_blended,realtime_block_user_info,custom_fields_modify,force_change_password,agent_lead_search_override,modify_shifts,modify_phones,modify_carriers,modify_labels,modify_statuses,modify_voicemail,modify_audiostore,modify_moh,modify_tts,preset_contact_search,modify_contacts,modify_same_user_level,admin_hide_lead_data,admin_hide_phone_data,agentcall_email,agentcall_chat,modify_email_accounts,pass_hash,alter_admin_interface_options,max_inbound_calls,modify_custom_dialplans,wrapup_seconds_override,modify_languages,selected_language,user_choose_language,ignore_group_on_search,api_list_restrict,api_allowed_functions,lead_filter_id,admin_cf_show_hidden,user_hide_realtime,modify_colors,user_nickname,user_new_lead_limit,api_only_user,modify_auto_reports,modify_ip_lists,ignore_ip_list,ready_max_logout,export_gdpr_leads,access_recordings,pause_code_approval,max_hopper_calls,max_hopper_calls_hour,mute_recordings,hide_call_log_info,next_dial_my_callbacks,user_admin_redirect_url,max_inbound_filter_enabled,max_inbound_filter_statuses,max_inbound_filter_ingroups,max_inbound_filter_min_sec,status_group_id,mobile_number,two_factor_override,manual_dial_filter,user_location,download_invalid_files,user_group_two,modify_dial_prefix,inbound_credits,hci_enabled,manual_dial_lead_id,modify_settings_containers) SELECT \"$user\",\"$pass\",\"$full_name\",user_level,user_group,phone_login,phone_pass,delete_users,delete_user_groups,delete_lists,delete_campaigns,delete_ingroups,delete_remote_agents,load_leads,campaign_detail,ast_admin_access,ast_delete_phones,delete_scripts,modify_leads,hotkeys_active,change_agent_campaign,agent_choose_ingroups,closer_campaigns,scheduled_callbacks,agentonly_callbacks,agentcall_manual,vicidial_recording,vicidial_transfers,delete_filters,alter_agent_interface_options,closer_default_blended,delete_call_times,modify_call_times,modify_users,modify_campaigns,modify_lists,modify_scripts,modify_filters,modify_ingroups,modify_usergroups,modify_remoteagents,modify_servers,view_reports,vicidial_recording_override,alter_custdata_override,qc_enabled,qc_user_level,qc_pass,qc_finish,qc_commit,add_timeclock_log,modify_timeclock_log,delete_timeclock_log,alter_custphone_override,vdc_agent_api_access,modify_inbound_dids,delete_inbound_dids,active,alert_enabled,download_lists,agent_shift_enforcement_override,manager_shift_enforcement_override,export_reports,delete_from_dnc,email,user_code,territory,allow_alerts,agent_choose_territories,custom_one,custom_two,custom_three,custom_four,custom_five,voicemail_id,agent_call_log_view_override,callcard_admin,agent_choose_blended,realtime_block_user_info,custom_fields_modify,force_change_password,agent_lead_search_override,modify_shifts,modify_phones,modify_carriers,modify_labels,modify_statuses,modify_voicemail,modify_audiostore,modify_moh,modify_tts,preset_contact_search,modify_contacts,modify_same_user_level,admin_hide_lead_data,admin_hide_phone_data,agentcall_email,agentcall_chat,modify_email_accounts,\"$pass_hash\",alter_admin_interface_options,max_inbound_calls,modify_custom_dialplans,wrapup_seconds_override,modify_languages,selected_language,user_choose_language,ignore_group_on_search,api_list_restrict,api_allowed_functions,lead_filter_id,admin_cf_show_hidden,user_hide_realtime,modify_colors,user_nickname,user_new_lead_limit,api_only_user,modify_auto_reports,modify_ip_lists,ignore_ip_list,ready_max_logout,export_gdpr_leads,access_recordings,pause_code_approval,max_hopper_calls,max_hopper_calls_hour,mute_recordings,hide_call_log_info,next_dial_my_callbacks,user_admin_redirect_url,max_inbound_filter_enabled,max_inbound_filter_statuses,max_inbound_filter_ingroups,max_inbound_filter_min_sec,status_group_id,mobile_number,two_factor_override,manual_dial_filter,user_location,download_invalid_files,user_group_two,modify_dial_prefix,inbound_credits,hci_enabled,manual_dial_lead_id,modify_settings_containers from vicidial_users where user=\"$source_user_id\" $LOGadmin_viewable_groupsSQL;";
 				$rslt=mysql_to_mysqli($stmt, $link);
 
 				$stmtA="INSERT INTO vicidial_inbound_group_agents (user,group_id,group_rank,group_weight,calls_today,group_type,daily_limit) SELECT \"$user\",group_id,group_rank,group_weight,\"0\",group_type,daily_limit from vicidial_inbound_group_agents where user=\"$source_user_id\";";
@@ -14159,7 +14190,7 @@ if ($ADD=="2A")
 if ($ADD==21)
 	{
 	$campaign_id = preg_replace("/\-/",'',$campaign_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -14257,12 +14288,21 @@ if ($ADD==21)
 if ($ADD==20)
 	{
 	$campaign_id = preg_replace("/\-/",'',$campaign_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$source_campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT ADDED - the source campaign does not exist").": $source_campaign_id \n";
+			exit;
+			}
+
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_campaigns' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -14402,12 +14442,21 @@ if ($ADD==20)
 ######################
 if ($ADD==22)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN STATUS NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_campaign_statuses where campaign_id='$campaign_id' and status='$status_id';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -14460,12 +14509,21 @@ if ($ADD==22)
 ######################
 if ($ADD==23)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN HOT KEY NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		$HKstatus_data = explode('-----',$HKstatus);
 		$status = $HKstatus_data[0];
 		$status_name = $HKstatus_data[1];
@@ -14514,12 +14572,21 @@ if ($ADD==23)
 ######################
 if ($ADD==25)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN LEAD RECYCLE NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		$status = preg_replace('/\-\-\-\-\-.*/i', '',$status);
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_lead_recycle where campaign_id='$campaign_id' and status='$status';";
@@ -14566,12 +14633,21 @@ if ($ADD==25)
 ######################
 if ($ADD==26)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN AUTO ALT DIAL STATUS NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		$status = preg_replace('/\-\-\-\-\-.*/i', '',$status);
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' and auto_alt_dial_statuses LIKE \"% $status %\";";
@@ -14619,12 +14695,21 @@ if ($ADD==26)
 ######################
 if ($ADD==27)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN PAUSE CODE NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_pause_codes where campaign_id='$campaign_id' and pause_code='$pause_code';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -14670,12 +14755,21 @@ if ($ADD==27)
 ######################
 if ($ADD==28)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN DIAL STATUS NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		$status = preg_replace('/\-\-\-\-\-.*/i', '',$status);
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' and dial_statuses LIKE \"% $status %\";";
@@ -14723,12 +14817,21 @@ if ($ADD==28)
 ######################
 if ($ADD==201)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN PRESET NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_xfer_presets where campaign_id='$campaign_id' and preset_name='$preset_name';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -14776,12 +14879,21 @@ if ($ADD==201)
 ######################
 if ($ADD==202)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_campaigns != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN AREACODE CID NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		if ($stage == 'ADD')
 			{
@@ -14936,12 +15048,21 @@ if ($ADD==202)
 ######################
 if ($ADD==211)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_lists != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("LIST NOT ADDED - the campaign does not exist").": $campaign_id \n";
+			exit;
+			}
+
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_lists' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -14997,7 +15118,7 @@ if ($ADD==211)
 ######################
 if ($ADD==231)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_lists != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -15059,7 +15180,7 @@ if ($ADD==231)
 if ($ADD==2111)
 	{
 	$group_id = preg_replace("/\-/",'',$group_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_ingroups != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -15140,7 +15261,7 @@ if ($ADD==2111)
 if ( ($ADD==2811) and ($SSallow_emails>0) )
 	{
 	$group_id = preg_replace("/\-/",'',$group_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_ingroups != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -15221,7 +15342,7 @@ if ( ($ADD==2811) and ($SSallow_emails>0) )
 if ( ($ADD==28111) and ($SSallow_chats>0) )
 	{
 	$group_id = preg_replace("/\-/",'',$group_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_ingroups != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -15302,12 +15423,21 @@ if ( ($ADD==28111) and ($SSallow_chats>0) )
 if ($ADD==2011)
 	{
 	$group_id = preg_replace("/\-/",'',$group_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_ingroups != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_inbound_groups where group_id=\"$source_group_id\" $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("IN-GROUP NOT ADDED - the source in-group does not exist").": $source_group_id \n";
+			exit;
+			}
+
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_inbound_groups' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -15402,12 +15532,21 @@ if ($ADD==2011)
 if ( ($ADD==2911) and ($SSallow_emails>0) )
 	{
 	$group_id = preg_replace("/\-/",'',$group_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_ingroups != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_inbound_groups where group_id=\"$source_group_id\" $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("IN-GROUP NOT ADDED - the source in-group does not exist").": $source_group_id \n";
+			exit;
+			}
+
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_inbound_groups' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -15502,12 +15641,21 @@ if ( ($ADD==2911) and ($SSallow_emails>0) )
 if ( ($ADD==29111) and ($SSallow_chats>0) )
 	{
 	$group_id = preg_replace("/\-/",'',$group_id);
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_ingroups != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_inbound_groups where group_id=\"$source_group_id\" $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("IN-GROUP NOT ADDED - the source in-group does not exist").": $source_group_id \n";
+			exit;
+			}
+
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_inbound_groups' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -15601,7 +15749,7 @@ if ( ($ADD==29111) and ($SSallow_chats>0) )
 ######################
 if ($ADD==2311)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_dids != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -15659,12 +15807,21 @@ if ($ADD==2311)
 ######################
 if ($ADD==2411)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_dids != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_inbound_dids where did_id=\"$source_did\" $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("DID NOT ADDED - the source DID does not exist").": $source_did \n";
+			exit;
+			}
+
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_inbound_dids where did_pattern='$did_pattern';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -15709,7 +15866,7 @@ if ($ADD==2411)
 ######################
 if ($ADD==2511)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_dids != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -15782,12 +15939,21 @@ if ($ADD==2511)
 ######################
 if ($ADD==2611)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_dids != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_call_menu where menu_id=\"$source_menu\" $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CALL MENU NOT ADDED - the source menu does not exist").": $source_menu \n";
+			exit;
+			}
+
 		##### BEGIN ID override optional section, if enabled it increments user by 1 ignoring entered value #####
 		$stmt = "SELECT value FROM vicidial_override_ids where id_table='vicidial_call_menu' and active='1';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -15858,7 +16024,7 @@ if ($ADD==2611)
 ######################
 if ($ADD==2711)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_dids != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -15967,7 +16133,7 @@ if ($ADD==21111)
 ######################
 if ($ADD==22111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_remoteagents != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16017,7 +16183,7 @@ if ($ADD==22111)
 ######################
 if ($ADD==211111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_usergroups != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16182,7 +16348,7 @@ if ($ADD==211111)
 ######################
 if ($ADD==2111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_scripts != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16247,7 +16413,7 @@ if ($ADD==2111111)
 ######################
 if ($ADD==21111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_filters != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16307,7 +16473,7 @@ if ($ADD==21111111)
 ######################
 if ($ADD==211111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_call_times != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16353,7 +16519,7 @@ if ($ADD==211111111)
 ######################
 if ($ADD==2111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_call_times != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16399,7 +16565,7 @@ if ($ADD==2111111111)
 ######################
 if ($ADD==2211111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_call_times != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16445,7 +16611,7 @@ if ($ADD==2211111111)
 ######################
 if ($ADD==231111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ($LOGmodify_shifts != 1) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16520,7 +16686,7 @@ if ($ADD==231111111)
 ######################
 if ($ADD==21111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ( ($LOGmodify_phones != 1) and ($LOGast_admin_access != 1) ) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16688,7 +16854,7 @@ if ($ADD==21111111111)
 ######################
 if ($ADD==22111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ( ($LOGmodify_phones != 1) and ($LOGast_admin_access != 1) ) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16741,7 +16907,7 @@ if ($ADD==22111111111)
 ######################
 if ($ADD==23111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($add_copy_disabled > 0) or ( ($LOGmodify_phones != 1) and ($LOGast_admin_access != 1) ) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16791,7 +16957,7 @@ if ($ADD==23111111111)
 ######################
 if ($ADD==211111111111)
 	{
-	if ( ($LOGmodify_servers!=1) or ($add_copy_disabled > 0) )
+	if ( ($LOGmodify_servers != 1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16839,7 +17005,7 @@ if ($ADD==211111111111)
 ######################
 if ($ADD==221111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGmodify_servers != 1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16903,7 +17069,7 @@ if ($ADD==221111111111)
 ######################
 if ($ADD==231111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGmodify_servers != 1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16948,7 +17114,7 @@ if ($ADD==231111111111)
 ######################
 if ($ADD==241111111111)
 	{
-	if ( ($add_copy_disabled > 0) or ($x_ra_carrier > 0) )
+	if ( ($LOGmodify_servers != 1) or ($add_copy_disabled > 0) or ($x_ra_carrier > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -16996,12 +17162,21 @@ if ($ADD==241111111111)
 ######################
 if ($ADD==240111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGmodify_servers != 1) or ($add_copy_disabled > 0) or ($x_ra_carrier > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
 	else
 		{
+		$stmt="SELECT count(*) from vicidial_server_carriers where carrier_id=\"$source_carrier\" $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CARRIER NOT ADDED - the source carrier does not exist").": $source_carrier \n";
+			exit;
+			}
+
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 		$stmt="SELECT count(*) from vicidial_server_carriers where carrier_id='$carrier_id';";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -17048,7 +17223,7 @@ if ($ADD==240111111111)
 ######################
 if ($ADD==251111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ( ($LOGmodify_servers != 1) and ($LOGmodify_tts != 1) ) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17090,7 +17265,7 @@ if ($ADD==251111111111)
 ######################
 if ($ADD==261111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ( ($LOGmodify_servers != 1) and ($LOGmodify_moh != 1) ) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17135,7 +17310,7 @@ if ($ADD==261111111111)
 ######################
 if ($ADD==271111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ( ($LOGmodify_servers != 1) and ($LOGmodify_moh != 1) ) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17196,7 +17371,7 @@ if ($ADD==271111111111)
 ######################
 if ($ADD==281111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ( ($LOGmodify_servers != 1) and ($LOGmodify_labels != 1) ) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17241,7 +17416,7 @@ if ($ADD==281111111111)
 ######################
 if ($ADD==282111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ( ($LOGmodify_servers != 1) and ($LOGmodify_colors != 1) ) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17286,7 +17461,7 @@ if ($ADD==282111111111)
 ######################
 if ($ADD==291111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ( ($LOGmodify_servers != 1) and ($LOGmodify_contacts != 1) ) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17671,7 +17846,7 @@ if ($ADD==298111111111)
 ######################
 if ($ADD==2111111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGast_admin_access != 1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17713,7 +17888,7 @@ if ($ADD==2111111111111)
 ######################
 if ($ADD==21111111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGast_admin_access != 1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17758,7 +17933,7 @@ if ($ADD==21111111111111)
 ######################
 if ($ADD==22111111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGast_admin_access != 1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17803,7 +17978,7 @@ if ($ADD==22111111111111)
 ######################
 if ($ADD==221111111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGmodify_statuses!=1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17857,7 +18032,7 @@ if ($ADD==221111111111111)
 ######################
 if ($ADD==231111111111111)
 	{
-	if ($add_copy_disabled > 0)
+	if ( ($LOGmodify_statuses!=1) or ($add_copy_disabled > 0) )
 		{
 		echo "<br>"._QXZ("You do not have permission to add records on this system")." -system_settings-\n";
 		}
@@ -17926,6 +18101,14 @@ if ($ADD=="4A")
 	if ($LOGmodify_users==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_users where user='$user' $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("USER NOT FOUND").": $user \n";
+			exit;
+			}
 
 		$enc_pass_nochange=0;
 		if ( ($SSpass_hash_enabled > 0) and (strlen($pass) < 1) ) {$enc_pass_nochange=1;}
@@ -17941,6 +18124,11 @@ if ($ADD=="4A")
 			}
 		else
 			{
+			if ( ( ($user_level >= $LOGuser_level) and ($LOGuser_level < 9) ) or ( ($LOGmodify_same_user_level < 1) and ($LOGuser_level > 8) and ($user_level > 8) ) )
+				{
+				echo _QXZ("ERROR: User level mismatch")."\n";
+				exit;
+				}
 			if ($SSoutbound_autodial_active < 1)
 				{
 				$closer_default_blended =	'0';
@@ -18339,6 +18527,14 @@ if ($ADD=="4B")
 	if ($LOGmodify_users==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_users where user='$user' $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("USER NOT FOUND").": $user \n";
+			exit;
+			}
 
 		$enc_pass_nochange=0;
 		if ( ($SSpass_hash_enabled > 0) and (strlen($pass) < 1) ) {$enc_pass_nochange=1;}
@@ -18354,6 +18550,11 @@ if ($ADD=="4B")
 			}
 		else
 			{
+			if ( ( ($user_level >= $LOGuser_level) and ($LOGuser_level < 9) ) or ( ($LOGmodify_same_user_level < 1) and ($LOGuser_level > 8) and ($user_level > 8) ) )
+				{
+				echo _QXZ("ERROR: User level mismatch")."\n";
+				exit;
+				}
 			if ($SSoutbound_autodial_active < 1)
 				{
 				$closer_default_blended =	'0';
@@ -18743,6 +18944,14 @@ if ($ADD==4)
 	if ($LOGmodify_users==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_users where user='$user' $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("USER NOT FOUND").": $user \n";
+			exit;
+			}
 
 		$enc_pass_nochange=0;
 		if ( ($SSpass_hash_enabled > 0) and (strlen($pass) < 1) ) {$enc_pass_nochange=1;}
@@ -18758,6 +18967,11 @@ if ($ADD==4)
 			}
 		else
 			{
+			if ( ( ($user_level >= $LOGuser_level) and ($LOGuser_level < 9) ) or ( ($LOGmodify_same_user_level < 1) and ($LOGuser_level > 8) and ($user_level > 8) ) )
+				{
+				echo _QXZ("ERROR: User level mismatch")."\n";
+				exit;
+				}
 			$pass_hash='';
 			$pass_hashSQL='';
 			if ($SSpass_hash_enabled > 0)
@@ -19011,6 +19225,14 @@ if ($ADD==41)
 	if ($LOGmodify_campaigns==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if ($SSoutbound_autodial_active < 1)
 			{
@@ -19586,6 +19808,14 @@ if ($ADD==42)
 	if ($LOGmodify_campaigns==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if ( (strlen($campaign_id) < 2) or (strlen($status) < 1) )
 			{
@@ -19654,6 +19884,14 @@ if ($ADD==43)
 	if ($LOGmodify_campaigns==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if ( (strlen($campaign_id) < 2) or (strlen($status) < 1) or (strlen($hotkey) < 1) )
 			{
@@ -19699,6 +19937,14 @@ if ($ADD==44)
 	if ($LOGmodify_campaigns==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if ($SSoutbound_autodial_active < 1)
 			{
@@ -19852,6 +20098,14 @@ if ($ADD==45)
 	if ($LOGmodify_campaigns==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if ( (strlen($campaign_id) < 2) or (strlen($status) < 1) or ($attempt_delay < 120) or ($attempt_delay >= 43200) or ($attempt_maximum < 1) or ($attempt_maximum > 10) )
 			{
@@ -19897,7 +20151,14 @@ if ($ADD==47)
 	if ($LOGmodify_campaigns==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if ( (strlen($campaign_id) < 2) or (strlen($pause_code) < 1) or (mb_strlen($pause_code,'utf-8') > 6) or (strlen($pause_code_name) < 2) )
 			{
@@ -19943,6 +20204,14 @@ if ($ADD==48)
 	if ( ($LOGmodify_campaigns==1) and ($SSqc_features_active) )
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if (strlen($campaign_id) < 2)
 			{
@@ -20007,6 +20276,14 @@ if ($ADD=='40A')
 	if ($LOGmodify_campaigns==1)
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 
 		if (strlen($campaign_id) < 2)
 			{
@@ -20045,6 +20322,14 @@ if ($ADD==49)
 	{
 	if ($LOGmodify_campaigns==1)
 		{
+		$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+			exit;
+			}
 		##### MODIFY a list mix container entry #####
 		if ($stage=='MODIFY')
 			{
@@ -20348,6 +20633,14 @@ if ($ADD==401)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_campaigns where campaign_id='$campaign_id' $LOGallowed_campaignsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("CAMPAIGN NOT FOUND").": $campaign_id \n";
+				exit;
+				}
 			echo "<br><B>"._QXZ("PRESET MODIFIED").": $campaign_id - $preset_name - $preset_number</B>\n";
 
 			$stmt="UPDATE vicidial_xfer_presets SET preset_dtmf='$preset_dtmf',preset_number='$preset_number',preset_hide_number='$preset_hide_number' where campaign_id='$campaign_id' and preset_name='$preset_name';";
@@ -20383,6 +20676,15 @@ if ($ADD==411)
 	if ( ($LOGmodify_lists==1) and (strlen($list_id) > 1) )
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		$stmt="SELECT count(*) from vicidial_lists where list_id='$list_id' $LOGallowed_campaignsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("LIST NOT FOUND").": $list_id \n";
+			exit;
+			}
 
 		if ($stage == 'territory_reset')
 			{
@@ -20542,6 +20844,14 @@ if ($ADD==4111 || $ADD==4811 || $ADD==4911)
 				}
 			else
 				{
+				$stmt="SELECT count(*) from vicidial_inbound_groups where group_id='$group_id' $LOGadmin_viewable_groupsSQL;";
+				$rslt=mysql_to_mysqli($stmt, $link);
+				$row=mysqli_fetch_row($rslt);
+				if ($row[0] < 1)
+					{
+					echo "<br>"._QXZ("IN-GROUP NOT FOUND").": $group_id \n";
+					exit;
+					}
 				$stmt="SELECT user,closer_campaigns from vicidial_users where active='Y' and user_group='$OLDuser_group' $LOGadmin_viewable_groupsSQL order by user;";
 				$rsltx=mysql_to_mysqli($stmt, $link);
 				$users_to_print = mysqli_num_rows($rsltx);
@@ -20843,6 +21153,14 @@ if ($ADD==4311)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_inbound_dids where did_id='$did_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("DID NOT FOUND").": $did_id \n";
+				exit;
+				}
 			$did_entry_list_idSQL='';
 			if ($SSenable_did_entry_list_id > 0)
 				{
@@ -20910,6 +21228,14 @@ if ($ADD==4511)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_call_menu where menu_id='$menu_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("CALL MENU NOT FOUND").": $menu_id \n";
+				exit;
+				}
 			echo "<br><B>"._QXZ("CALL MENU MODIFIED").": $menu_id</B>\n";
 
 			$custom_dialplanSQL='';
@@ -21074,6 +21400,14 @@ if ($ADD==4711)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_filter_phone_groups where filter_phone_group_id='$filter_phone_group_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("FILTER PHONE GROUP NOT FOUND").": $filter_phone_group_id \n";
+				exit;
+				}
 			$stmt="UPDATE vicidial_filter_phone_groups set filter_phone_group_name='$filter_phone_group_name', filter_phone_group_description='$filter_phone_group_description',user_group='$user_group' where filter_phone_group_id='$filter_phone_group_id';";
 			$rslt=mysql_to_mysqli($stmt, $link);
 
@@ -21221,6 +21555,14 @@ if ($ADD==411111)
 				}
 			else
 				{
+				$stmt="SELECT count(*) from vicidial_user_groups where user_group='$OLDuser_group' $LOGadmin_viewable_groupsSQL;";
+				$rslt=mysql_to_mysqli($stmt, $link);
+				$row=mysqli_fetch_row($rslt);
+				if ($row[0] < 1)
+					{
+					echo "<br>"._QXZ("USER GROUP NOT FOUND").": $OLDuser_group \n";
+					exit;
+					}
 				$p=0;
 				$GROUP_shifts=' ';
 				$group_shifts_ct = (is_array($group_shifts) ? count($group_shifts) : -1);
@@ -21375,7 +21717,7 @@ if ($ADD==411111)
 					$custom_report_str = preg_replace("/\<|\>|\'|\"|\\\\|;/","",$custom_report_str);
 					$custom_rpt_SQL=",allowed_custom_reports='$custom_report_str'";
 					}
-				$stmt="UPDATE vicidial_user_groups set user_group='$user_group', group_name='$group_name',allowed_campaigns='$campaigns_value',qc_allowed_campaigns='$qc_campaigns_value',qc_allowed_inbound_groups='$qc_groups_value',group_shifts='$GROUP_shifts',forced_timeclock_login='$forced_timeclock_login',shift_enforcement='$shift_enforcement',agent_status_viewable_groups='$VGROUP_vgroups',agent_status_view_time='$agent_status_view_time',agent_call_log_view='$agent_call_log_view',agent_xfer_consultative='$agent_xfer_consultative',agent_xfer_dial_override='$agent_xfer_dial_override',agent_xfer_vm_transfer='$agent_xfer_vm_transfer',agent_xfer_blind_transfer='$agent_xfer_blind_transfer',agent_xfer_dial_with_customer='$agent_xfer_dial_with_customer',agent_xfer_park_customer_dial='$agent_xfer_park_customer_dial',agent_fullscreen='$agent_fullscreen',allowed_reports='$allowed_reports'$custom_rpt_SQL,webphone_url_override='" . mysqli_real_escape_string($link, $webphone_url_override) . "',webphone_systemkey_override='$webphone_systemkey_override',webphone_dialpad_override='$webphone_dialpad_override',admin_viewable_groups='$Vadmin_viewable_groups',admin_viewable_call_times='$Vadmin_viewable_call_times',agent_allowed_chat_groups='$VGROUP_chatgroups',agent_xfer_park_3way='$agent_xfer_park_3way',admin_ip_list='$admin_ip_list',agent_ip_list='$agent_ip_list',api_ip_list='$api_ip_list',webphone_layout='" . mysqli_real_escape_string($link, $webphone_layout) . "',reports_header_override='$reports_header_override',admin_home_url='" . mysqli_real_escape_string($link, $admin_home_url) . "',allowed_queue_groups='$queue_groups_value',script_id='$script_id' where user_group='$OLDuser_group';";
+				$stmt="UPDATE vicidial_user_groups set user_group='$user_group', group_name='$group_name',allowed_campaigns='$campaigns_value',qc_allowed_campaigns='$qc_campaigns_value',qc_allowed_inbound_groups='$qc_groups_value',group_shifts='$GROUP_shifts',forced_timeclock_login='$forced_timeclock_login',shift_enforcement='$shift_enforcement',agent_status_viewable_groups='$VGROUP_vgroups',agent_status_view_time='$agent_status_view_time',agent_call_log_view='$agent_call_log_view',agent_xfer_consultative='$agent_xfer_consultative',agent_xfer_dial_override='$agent_xfer_dial_override',agent_xfer_vm_transfer='$agent_xfer_vm_transfer',agent_xfer_blind_transfer='$agent_xfer_blind_transfer',agent_xfer_dial_with_customer='$agent_xfer_dial_with_customer',agent_xfer_park_customer_dial='$agent_xfer_park_customer_dial',agent_fullscreen='$agent_fullscreen',allowed_reports='$allowed_reports'$custom_rpt_SQL,webphone_url_override='" . mysqli_real_escape_string($link, $webphone_url_override) . "',webphone_systemkey_override='$webphone_systemkey_override',webphone_dialpad_override='$webphone_dialpad_override',admin_viewable_groups='$Vadmin_viewable_groups',admin_viewable_call_times='$Vadmin_viewable_call_times',agent_allowed_chat_groups='$VGROUP_chatgroups',agent_xfer_park_3way='$agent_xfer_park_3way',admin_ip_list='$admin_ip_list',agent_ip_list='$agent_ip_list',api_ip_list='$api_ip_list',webphone_layout='" . mysqli_real_escape_string($link, $webphone_layout) . "',reports_header_override='$reports_header_override',admin_home_url='" . mysqli_real_escape_string($link, $admin_home_url) . "',allowed_queue_groups='$queue_groups_value',script_id='$script_id' where user_group='$OLDuser_group' $LOGadmin_viewable_groupsSQL;";
 				$rslt=mysql_to_mysqli($stmt, $link);
 
 				echo "<br><B>"._QXZ("USER GROUP MODIFIED")."</B>\n";
@@ -21503,6 +21845,14 @@ if ($ADD==4111111)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_scripts where script_id='$script_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("SCRIPT NOT FOUND").": $script_id \n";
+				exit;
+				}
 			if ( (!preg_match("/\|$script_color,/i",$HTMLcolors)) and ( (strlen($script_color) > 7) or (strlen($script_color) < 7) or (!preg_match("/^#/",$script_color)) ) )
 				{
 				if (!preg_match("/^#/",$script_color)) {$script_color = "#$script_color";}
@@ -21550,6 +21900,14 @@ if ($ADD==41111111)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_lead_filters where lead_filter_id='$lead_filter_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("FILTER NOT FOUND").": $lead_filter_id \n";
+				exit;
+				}
 			$stmt="UPDATE vicidial_lead_filters set lead_filter_name='$lead_filter_name', lead_filter_comments='$lead_filter_comments', lead_filter_sql='" . mysqli_real_escape_string($link, $lead_filter_sql) . "',user_group='$user_group' where lead_filter_id='$lead_filter_id';";
 			$rslt=mysql_to_mysqli($stmt, $link);
 
@@ -21589,6 +21947,14 @@ if ($ADD==411111111)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_call_times where call_time_id='$call_time_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("CALL TIME NOT FOUND").": $call_time_id \n";
+				exit;
+				}
 			$ct_default_start = preg_replace('/\D/', '', $ct_default_start);
 			$ct_default_stop = preg_replace('/\D/', '', $ct_default_stop);
 			$ct_sunday_start = preg_replace('/\D/', '', $ct_sunday_start);
@@ -21644,6 +22010,14 @@ if ($ADD==4111111111)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_state_call_times where state_call_time_id='$call_time_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("CALL TIME NOT FOUND").": $call_time_id \n";
+				exit;
+				}
 			$ct_default_start = preg_replace('/\D/', '', $ct_default_start);
 			$ct_default_stop = preg_replace('/\D/', '', $ct_default_stop);
 			$ct_sunday_start = preg_replace('/\D/', '', $ct_sunday_start);
@@ -21699,6 +22073,14 @@ if ($ADD==4211111111)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_call_time_holidays where holiday_id='$holiday_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("HOLIDAY NOT FOUND").": $holiday_id \n";
+				exit;
+				}
 			$ct_default_start = preg_replace('/\D/', '', $ct_default_start);
 			$ct_default_stop = preg_replace('/\D/', '', $ct_default_stop);
 			$stmt="UPDATE vicidial_call_time_holidays set holiday_name='$holiday_name', holiday_comments='$holiday_comments', holiday_date='$holiday_date', holiday_status='$holiday_status', ct_default_start='$ct_default_start', ct_default_stop='$ct_default_stop',user_group='$user_group', default_afterhours_filename_override='$default_afterhours_filename_override',holiday_method='$holiday_method' where holiday_id='$holiday_id';";
@@ -21744,6 +22126,14 @@ if ($ADD==431111111)
 			}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_shifts where shift_id='$shift_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("SHIFT NOT FOUND").": $shift_id \n";
+				exit;
+				}
 			$p=0;
 			$SHIFT_weekdays='';
 			$shift_weekdays_ct = count($shift_weekdays);
@@ -21794,6 +22184,14 @@ if ($ADD==41111111111)
 			{echo "<br>"._QXZ("PHONE NOT MODIFIED - there is already a Phone in the system with this extension/server")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from phones where extension='$old_extension' and server_ip='$old_server_ip' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("PHONE NOT FOUND").": $old_extension $old_server_ip \n";
+				exit;
+				}
 			if ( (strlen($extension) < 1) or (strlen($server_ip) < 7) or (strlen($dialplan_number) < 1) or (strlen($voicemail_id) < 1) or (strlen($login) < 1)  or (strlen($pass) < 1) or ( ($SSrequire_password_length > 0) and ($SSrequire_password_length > strlen($conf_secret)) ))
 				{
 				echo "<br>"._QXZ("PHONE NOT MODIFIED - Please go back and look at the data you entered")."\n";
@@ -21868,6 +22266,14 @@ if ($ADD==42111111111)
 			{echo "<br>"._QXZ("PHONE ALIAS NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from phones_alias where alias_id='$alias_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("PHONE ALIAS NOT FOUND").": $alias_id \n";
+				exit;
+				}
 			echo "<br>"._QXZ("PHONE ALIAS MODIFIED").": $alias_id\n";
 
 			$stmt="UPDATE phones_alias set alias_name='$alias_name', logins_list='$logins_list', user_group='$user_group' where alias_id='$alias_id';";
@@ -21907,6 +22313,14 @@ if ($ADD==43111111111)
 			{echo "<br>"._QXZ("GROUP ALIAS NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from groups_alias where group_alias_id='$group_alias_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("GROUP ALIAS NOT FOUND").": $group_alias_id \n";
+				exit;
+				}
 			echo "<br>"._QXZ("GROUP ALIAS MODIFIED").": $alias_id\n";
 
 			$stmt="UPDATE groups_alias set group_alias_name='$group_alias_name', caller_id_number='$caller_id_number', caller_id_name='$caller_id_name', active='$active',user_group='$user_group' where group_alias_id='$group_alias_id';";
@@ -21964,6 +22378,14 @@ if ($ADD==411111111111)
 					}
 				else
 					{
+					$stmt="SELECT count(*) from servers where server_id='$old_server_id' $LOGadmin_viewable_groupsSQL;";
+					$rslt=mysql_to_mysqli($stmt, $link);
+					$row=mysqli_fetch_row($rslt);
+					if ($row[0] < 1)
+						{
+						echo "<br>"._QXZ("SERVER NOT FOUND").": $old_server_id \n";
+						exit;
+						}
 					if (preg_match("/_MXCS/",$SShosted_settings))
 						{
 						$maxcps_set = $SShosted_settings;
@@ -22094,6 +22516,14 @@ if ($ADD==431111111111)
 			{echo "<br>"._QXZ("CONF TEMPLATE NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_conf_templates where template_id='$template_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("TEMPLATE NOT FOUND").": $template_id \n";
+				exit;
+				}
 			$stmt="UPDATE vicidial_conf_templates set template_name='$template_name',template_contents='$template_contents',user_group='$user_group' where template_id='$template_id';";
 			$rslt=mysql_to_mysqli($stmt, $link);
 
@@ -22133,6 +22563,14 @@ if ($ADD==441111111111)
 			{echo "<br>"._QXZ("CARRIER NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_server_carriers where carrier_id='$carrier_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("CARRIER NOT FOUND").": $carrier_id \n";
+				exit;
+				}
 			$stmt="UPDATE vicidial_server_carriers set carrier_name='$carrier_name',registration_string='$registration_string',template_id='$template_id',account_entry='" . mysqli_real_escape_string($link, $account_entry) . "',protocol='$protocol',globals_string='$globals_string',dialplan_entry='$dialplan_entry',server_ip='$server_ip',active='$active',carrier_description='$carrier_description',user_group='$user_group' where carrier_id='$carrier_id';";
 			$rslt=mysql_to_mysqli($stmt, $link);
 
@@ -22174,6 +22612,14 @@ if ($ADD==451111111111)
 			{echo "<br>"._QXZ("TTS ENTRY NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_tts_prompts where tts_id='$tts_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("TTS NOT FOUND").": $tts_id \n";
+				exit;
+				}
 			$stmt="UPDATE vicidial_tts_prompts set tts_name='$tts_name',active='$active',tts_voice='$tts_voice',tts_text=\"$tts_text\",user_group='$user_group' where tts_id='$tts_id';";
 			$rslt=mysql_to_mysqli($stmt, $link);
 
@@ -22205,6 +22651,15 @@ if ($ADD==461111111111)
 	if ( ($LOGmodify_servers==1) or ($LOGmodify_moh==1) )
 		{
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		$stmt="SELECT count(*) from vicidial_music_on_hold where moh_id='$moh_id' $LOGadmin_viewable_groupsSQL;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] < 1)
+			{
+			echo "<br>"._QXZ("MOH NOT FOUND").": $moh_id \n";
+			exit;
+			}
 
 		if ($stage == "FILEDELETE")
 			{
@@ -22447,6 +22902,14 @@ if ($ADD==498111111111)
 			{echo "<br>QUEUE GROUP ENTRY NOT MODIFIED - Please go back and look at the data you entered\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_queue_groups where queue_group='$queue_group' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("QUEUE GROUP NOT FOUND").": $queue_group \n";
+				exit;
+				}
 			$stmt="UPDATE vicidial_queue_groups set queue_group_name='$queue_group_name',active='$active',user_group='$user_group',included_inbound_groups='$qg_groups_value',included_campaigns='$qg_campaigns_value' where queue_group='$queue_group';";
 			$rslt=mysql_to_mysqli($stmt, $link);
 			$affected_rowsA = mysqli_affected_rows($link);
@@ -22487,6 +22950,14 @@ if ($ADD==471111111111)
 			{echo "<br>"._QXZ("VOICEMAIL BOX NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_voicemail where voicemail_id='$voicemail_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("VOICEMAIL NOT FOUND").": $voicemail_id \n";
+				exit;
+				}
 			if ( ($voicemail_greeting == '') and (strlen($old_voicemail_greeting) > 0) )
 				{$voicemail_greeting = '---DELETE---';}
 			$stmtA="UPDATE vicidial_voicemail set fullname='$fullname',active='$active',pass='$pass',email='$email',delete_vm_after_email='$delete_vm_after_email',voicemail_timezone='$voicemail_timezone',voicemail_options='$voicemail_options',user_group='$user_group',voicemail_greeting='$voicemail_greeting',on_login_report='$show_vm_on_summary' where voicemail_id='$voicemail_id';";
@@ -22536,6 +23007,14 @@ if ($ADD==481111111111)
 			{echo "<br>"._QXZ("SCREEN LABEL NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_screen_labels where label_id='$label_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("SCREEN LABELS NOT FOUND").": $label_id \n";
+				exit;
+				}
 			$stmt="UPDATE vicidial_screen_labels set label_name='$label_name',active='$active',label_hide_field_logs='$label_hide_field_logs',label_title='$label_title',label_first_name='$label_first_name',label_middle_initial='$label_middle_initial',label_last_name='$label_last_name',label_address1='$label_address1',label_address2='$label_address2',label_address3='$label_address3',label_city='$label_city',label_state='$label_state',label_province='$label_province',label_postal_code='$label_postal_code',label_vendor_lead_code='$label_vendor_lead_code',label_gender='$label_gender',label_phone_number='$label_phone_number',label_phone_code='$label_phone_code',label_alt_phone='$label_alt_phone',label_security_phrase='$label_security_phrase',label_email='$label_email',label_comments='$label_comments',user_group='$user_group',label_lead_id='$label_lead_id',label_list_id='$label_list_id',label_entry_date='$label_entry_date',label_gmt_offset_now='$label_gmt_offset_now',label_source_id='$label_source_id',label_called_since_last_reset='$label_called_since_last_reset',label_status='$label_status',label_user='$label_user',label_date_of_birth='$label_date_of_birth',label_country_code='$label_country_code',label_last_local_call_time='$label_last_local_call_time',label_called_count='$label_called_count',label_rank='$label_rank',label_owner='$label_owner',label_entry_list_id='$label_entry_list_id' where label_id='$label_id';";
 			$rslt=mysql_to_mysqli($stmt, $link);
 
@@ -22572,6 +23051,14 @@ if ($ADD==482111111111)
 			{echo "<br>"._QXZ("SCREEN COLORS NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_screen_colors where colors_id='$colors_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("SCREEN COLORS NOT FOUND").": $colors_id \n";
+				exit;
+				}
 			if ( (strlen($menu_background) > 6) or (strlen($menu_background) < 6) )
 				{
 				if (strlen($menu_background) > 6) {$menu_background = substr($menu_background,0,6);}
@@ -22710,6 +23197,14 @@ if ($ADD==492111111111)
 			{echo "<br>"._QXZ("SETTINGS CONTAINER NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_settings_containers where container_id='$container_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("CONTAINER NOT FOUND").": $container_id \n";
+				exit;
+				}
 			$container_entrySQL = ",container_entry='" . mysqli_real_escape_string($link, $container_entry) ."'";
 			if ( ($container_type == 'READ_ONLY') or ($stage == 'READ_ONLY') )
 				{$container_entrySQL = '';}
@@ -22881,6 +23376,14 @@ if ($ADD==494111111111)
 			{echo "<br>"._QXZ("AUTOMATED REPORT NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_automated_reports where report_id='$report_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("REPORT NOT FOUND").": $report_id \n";
+				exit;
+				}
 			$p=0;
 			$REPORT_weekdays='';
 			if(!is_array($report_weekdays)) {$report_weekdays=array();}
@@ -22929,6 +23432,14 @@ if ($ADD==496111111111)
 			{echo "<br>"._QXZ("CID GROUP NOT MODIFIED - Please go back and look at the data you entered")."\n";}
 		else
 			{
+			$stmt="SELECT count(*) from vicidial_cid_groups where cid_group_id='$cid_group_id' $LOGadmin_viewable_groupsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			if ($row[0] < 1)
+				{
+				echo "<br>"._QXZ("CID GROUP NOT FOUND").": $cid_group_id \n";
+				exit;
+				}
 			if ($stage == 'SKIP')
 				{
 				$stmt="SELECT count(*) from vicidial_campaign_cid_areacodes where campaign_id='$cid_group_id' and outbound_cid='$outbound_cid' and active='Y' and cid_description NOT IN('NOROTATE','NO-ROTATE','NO_ROTATE','INACTIVE','DONOTUSE') and cid_description NOT LIKE \"%NOROTATE%\";";
@@ -24650,7 +25161,10 @@ if ($ADD==6)
 			}
 		else
 			{
-			$stmt="SELECT count(*) from vicidial_users where user='$user' $LOGadmin_viewable_groupsSQL;";
+			$user_level_check = "and user_level < $LOGuser_level";
+			if ( ($LOGmodify_same_user_level > 0) and ($LOGuser_level > 8) )
+				{$user_level_check = '';}
+			$stmt="SELECT count(*) from vicidial_users where user='$user' $user_level_check $LOGadmin_viewable_groupsSQL;";
 			$rslt=mysql_to_mysqli($stmt, $link);
 			$row=mysqli_fetch_row($rslt);
 			if ($row[0] < 1)
@@ -26514,7 +27028,7 @@ if ($ADD==631111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($template_id) < 2) or ($CoNfIrM != 'YES') )
+	if ( (strlen($template_id) < 2) or ($CoNfIrM != 'YES') or ($LOGmodify_servers!=1) )
 		{
 		echo "<br>"._QXZ("CONF TEMPLATE NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("Template ID must be at least 2 characters in length")."\n";
@@ -26563,7 +27077,7 @@ if ($ADD==641111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($carrier_id) < 2) or ($CoNfIrM != 'YES') )
+	if ( (strlen($carrier_id) < 2) or ($CoNfIrM != 'YES') or ( ($LOGmodify_servers!=1) and ($LOGmodify_carriers!=1) ) )
 		{
 		echo "<br>"._QXZ("CARRIER NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("Carrier ID must be at least 2 characters in length")."\n";
@@ -26613,7 +27127,7 @@ if ($ADD==651111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($tts_id) < 2) or ($CoNfIrM != 'YES') )
+	if ( (strlen($tts_id) < 2) or ($CoNfIrM != 'YES') or ($LOGmodify_tts != 1) )
 		{
 		echo "<br>"._QXZ("TTS ENTRY NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("TTS ID must be at least 2 characters in length")."\n";
@@ -26653,7 +27167,7 @@ if ($ADD==661111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($moh_id) < 2) or ($CoNfIrM != 'YES') )
+	if ( (strlen($moh_id) < 2) or ($CoNfIrM != 'YES') or ($LOGmodify_moh != 1) )
 		{
 		echo "<br>"._QXZ("MUSIC ON HOLD ENTRY NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("MOH ID must be at least 2 characters in length")."\n";
@@ -26696,7 +27210,7 @@ if ($ADD==671111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($voicemail_id) < 2) or ($CoNfIrM != 'YES') )
+	if ( (strlen($voicemail_id) < 2) or ($CoNfIrM != 'YES') or ($LOGmodify_voicemail != 1) )
 		{
 		echo "<br>"._QXZ("VOICEMAIL BOX NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("Voicemail ID be at least 2 characters in length")."\n";
@@ -26744,7 +27258,7 @@ if ($ADD==681111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($label_id) < 2) or ($CoNfIrM != 'YES') )
+	if ( (strlen($label_id) < 2) or ($CoNfIrM != 'YES') or ($LOGmodify_labels != 1) )
 		{
 		echo "<br>"._QXZ("SCREEN LABEL NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("Label ID must be at least 2 characters in length")."\n";
@@ -26784,7 +27298,7 @@ if ($ADD==682111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($colors_id) < 2) or ($CoNfIrM != 'YES') )
+	if ( (strlen($colors_id) < 2) or ($CoNfIrM != 'YES') or ($LOGmodify_colors != 1) )
 		{
 		echo "<br>"._QXZ("SCREEN COLORS NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("Colors ID must be at least 2 characters in length")."\n";
@@ -26824,7 +27338,7 @@ if ($ADD==691111111111)
 	{
 	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	if ( (strlen($contact_id) < 1) or ($CoNfIrM != 'YES') )
+	if ( (strlen($contact_id) < 1) or ($CoNfIrM != 'YES') or ($LOGmodify_contacts != 1) )
 		{
 		echo "<br>"._QXZ("CONTACT NOT DELETED - Please go back and look at the data you entered")."\n";
 		echo "<br>"._QXZ("Contact ID must be at least 1 character in length")."\n";
@@ -33957,17 +34471,19 @@ if ($ADD==30)
 ######################
 if ($ADD==32)
 	{
-	echo "<TABLE><TR><TD>\n";
-		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+	if ($LOGmodify_campaigns==1)
+		{
+		echo "<TABLE><TR><TD>\n";
+			echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<br>"._QXZ("CUSTOM CAMPAIGN STATUSES LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("STATUSES")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
+		echo "<br>"._QXZ("CUSTOM CAMPAIGN STATUSES LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("STATUSES")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
 
 		$stmt="SELECT campaign_id,campaign_name from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -34010,7 +34526,8 @@ if ($ADD==32)
 			$o++;
 			}
 
-	echo "</TABLE></center>\n";
+		echo "</TABLE></center>\n";
+		}
 	}
 
 
@@ -34019,17 +34536,19 @@ if ($ADD==32)
 ######################
 if ($ADD==33)
 	{
-	echo "<TABLE><TR><TD>\n";
+	if ($LOGmodify_campaigns==1)
+		{
+		echo "<TABLE><TR><TD>\n";
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<br>"._QXZ("CAMPAIGN HOTKEYS LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("HOTKEYS")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
+		echo "<br>"._QXZ("CAMPAIGN HOTKEYS LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("HOTKEYS")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
 
 		$stmt="SELECT campaign_id,campaign_name from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -34072,7 +34591,8 @@ if ($ADD==33)
 			$o++;
 			}
 
-	echo "</TABLE></center>\n";
+		echo "</TABLE></center>\n";
+		}
 	}
 
 
@@ -34081,17 +34601,19 @@ if ($ADD==33)
 ######################
 if ($ADD==35)
 	{
-	echo "<TABLE><TR><TD>\n";
+	if ($LOGmodify_campaigns==1)
+		{
+		echo "<TABLE><TR><TD>\n";
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<br>"._QXZ("CAMPAIGN LEAD RECYCLE LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("LEAD RECYCLES")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
+		echo "<br>"._QXZ("CAMPAIGN LEAD RECYCLE LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("LEAD RECYCLES")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
 
 		$stmt="SELECT campaign_id,campaign_name from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -34134,7 +34656,8 @@ if ($ADD==35)
 			$o++;
 			}
 
-	echo "</TABLE></center>\n";
+		echo "</TABLE></center>\n";
+		}
 	}
 
 
@@ -34143,17 +34666,19 @@ if ($ADD==35)
 ######################
 if ($ADD==36)
 	{
-	echo "<TABLE><TR><TD>\n";
+	if ($LOGmodify_campaigns==1)
+		{
+		echo "<TABLE><TR><TD>\n";
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<br>"._QXZ("CAMPAIGN LEAD AUTO-ALT DIAL LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("AUTO-ALT DIAL")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
+		echo "<br>"._QXZ("CAMPAIGN LEAD AUTO-ALT DIAL LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("AUTO-ALT DIAL")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
 
 		$stmt="SELECT campaign_id,campaign_name from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -34196,7 +34721,8 @@ if ($ADD==36)
 			$o++;
 			}
 
-	echo "</TABLE></center>\n";
+		echo "</TABLE></center>\n";
+		}
 	}
 
 
@@ -34205,17 +34731,19 @@ if ($ADD==36)
 ######################
 if ($ADD==37)
 	{
-	echo "<TABLE><TR><TD>\n";
+	if ($LOGmodify_campaigns==1)
+		{
+		echo "<TABLE><TR><TD>\n";
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<br>"._QXZ("CAMPAIGN AGENT PAUSE CODE LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("PAUSE CODES")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
+		echo "<br>"._QXZ("CAMPAIGN AGENT PAUSE CODE LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("PAUSE CODES")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
 
 		$stmt="SELECT campaign_id,campaign_name from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -34258,7 +34786,8 @@ if ($ADD==37)
 			$o++;
 			}
 
-	echo "</TABLE></center>\n";
+		echo "</TABLE></center>\n";
+		}
 	}
 
 
@@ -34267,17 +34796,19 @@ if ($ADD==37)
 ######################
 if ($ADD==39)
 	{
-	echo "<TABLE><TR><TD>\n";
+	if ($LOGmodify_campaigns==1)
+		{
+		echo "<TABLE><TR><TD>\n";
 		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<br>"._QXZ("CAMPAIGN LIST MIX LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("LIST MIX")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
+		echo "<br>"._QXZ("CAMPAIGN LIST MIX LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("LIST MIX")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
 
 		$stmt="SELECT campaign_id,campaign_name from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -34320,7 +34851,8 @@ if ($ADD==39)
 			$o++;
 			}
 
-	echo "</TABLE></center>\n";
+		echo "</TABLE></center>\n";
+		}
 	}
 
 
@@ -34329,47 +34861,121 @@ if ($ADD==39)
 ######################
 if ($ADD==301)
 	{
-	echo "<TABLE><TR><TD>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	echo "<br>"._QXZ("CAMPAIGN PRESET LISTINGS").":\n";
-	echo "<center><TABLE width=900 cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("PRESETS")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
-
-	$stmt="SELECT campaign_id,campaign_name,enable_xfer_presets from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$campaigns_to_print = mysqli_num_rows($rslt);
-	if ($DB > 0) {echo "DEBUG: |$campaigns_to_print|$stmt|\n";}
-	$o=0;
-	while ($campaigns_to_print > $o) 
+	if ($LOGmodify_campaigns==1)
 		{
-		$row=mysqli_fetch_row($rslt);
-		$campaigns_id_list[$o] =		$row[0];
-		$campaigns_name_list[$o] =		$row[1];
-		$enable_xfer_presets_list[$o] = $row[2];
-		$o++;
+		echo "<TABLE><TR><TD>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		echo "<br>"._QXZ("CAMPAIGN PRESET LISTINGS").":\n";
+		echo "<center><TABLE width=900 cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("PRESETS")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
+
+		$stmt="SELECT campaign_id,campaign_name,enable_xfer_presets from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$campaigns_to_print = mysqli_num_rows($rslt);
+		if ($DB > 0) {echo "DEBUG: |$campaigns_to_print|$stmt|\n";}
+		$o=0;
+		while ($campaigns_to_print > $o) 
+			{
+			$row=mysqli_fetch_row($rslt);
+			$campaigns_id_list[$o] =		$row[0];
+			$campaigns_name_list[$o] =		$row[1];
+			$enable_xfer_presets_list[$o] = $row[2];
+			$o++;
+			}
+
+		$o=0;
+		$k=0;
+		while ($campaigns_to_print > $o) 
+			{
+			if ( ($enable_xfer_presets_list[$o] == 'ENABLED') or ($enable_xfer_presets_list[$o] == 'STAGING') )
+				{
+				if (preg_match('/1$|3$|5$|7$|9$/i', $k))
+					{$bgcolor='class="records_list_x"';} 
+				else
+					{$bgcolor='class="records_list_y"';}
+				echo "<tr $bgcolor"; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='$PHP_SELF?ADD=31&SUB=201&campaign_id=$campaigns_id_list[$o]'\"";} echo "><td><a href=\"$PHP_SELF?ADD=31&SUB=201&campaign_id=$campaigns_id_list[$o]\"><font size=1 color=black>$campaigns_id_list[$o]</a></td>";
+				echo "<td><font size=1> $campaigns_name_list[$o] </td>";
+				echo "<td><font size=1> ";
+
+				$stmt="SELECT preset_name from vicidial_xfer_presets where campaign_id='$campaigns_id_list[$o]' $LOGallowed_campaignsSQL order by preset_name;";
+				$rslt=mysql_to_mysqli($stmt, $link);
+				$campstatus_to_print = mysqli_num_rows($rslt);
+				$p=0;
+				while ( ($campstatus_to_print > $p) and ($p < 10) )
+					{
+					$row=mysqli_fetch_row($rslt);
+					echo "$row[0] ";
+					$p++;
+					}
+				if ($p<1) 
+					{echo "<font color=grey><DEL>"._QXZ("NONE")."</DEL></font>";}
+				echo "</td>";
+				echo "<td><font size=1><a href=\"$PHP_SELF?ADD=31&SUB=201&campaign_id=$campaigns_id_list[$o]\">"._QXZ("MODIFY PRESETS")."</a></td></tr>\n";
+
+				$k++;
+				}
+			$o++;
+			}
+
+		echo "</TABLE></center>\n";
 		}
+	}
 
-	$o=0;
-	$k=0;
-	while ($campaigns_to_print > $o) 
+
+######################
+# ADD=302 display campaign areacode cid counts
+######################
+if ($ADD==302)
+	{
+	if ($LOGmodify_campaigns==1)
 		{
-		if ( ($enable_xfer_presets_list[$o] == 'ENABLED') or ($enable_xfer_presets_list[$o] == 'STAGING') )
+		echo "<TABLE><TR><TD>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		echo "<br>"._QXZ("CAMPAIGN AREACODE CID LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("CUSTOM CID")."</B></td>\n";
+		echo "<td><B>"._QXZ("AC-CIDS")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
+
+		$stmt="SELECT campaign_id,campaign_name,use_custom_cid from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$campaigns_to_print = mysqli_num_rows($rslt);
+
+		$o=0;
+		while ($campaigns_to_print > $o) 
+			{
+			$row=mysqli_fetch_row($rslt);
+			$campaigns_id_list[$o] =	$row[0];
+			$campaigns_name_list[$o] =	$row[1];
+			$use_custom_cid_list[$o] =	$row[2];
+			$o++;
+			}
+
+		$o=0;
+		$k=0;
+		while ($campaigns_to_print > $o) 
 			{
 			if (preg_match('/1$|3$|5$|7$|9$/i', $k))
 				{$bgcolor='class="records_list_x"';} 
 			else
 				{$bgcolor='class="records_list_y"';}
-			echo "<tr $bgcolor"; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='$PHP_SELF?ADD=31&SUB=201&campaign_id=$campaigns_id_list[$o]'\"";} echo "><td><a href=\"$PHP_SELF?ADD=31&SUB=201&campaign_id=$campaigns_id_list[$o]\"><font size=1 color=black>$campaigns_id_list[$o]</a></td>";
+			echo "<tr $bgcolor"; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='$PHP_SELF?ADD=31&SUB=202&campaign_id=$campaigns_id_list[$o]'\"";} echo "><td><a href=\"$PHP_SELF?ADD=31&SUB=202&campaign_id=$campaigns_id_list[$o]\"><font size=1 color=black>$campaigns_id_list[$o]</a></td>";
 			echo "<td><font size=1> $campaigns_name_list[$o] </td>";
+			echo "<td><font size=1> "._QXZ("$use_custom_cid_list[$o]")." </td>";
 			echo "<td><font size=1> ";
 
-			$stmt="SELECT preset_name from vicidial_xfer_presets where campaign_id='$campaigns_id_list[$o]' $LOGallowed_campaignsSQL order by preset_name;";
+			$stmt="SELECT count(*) from vicidial_campaign_cid_areacodes where campaign_id='$campaigns_id_list[$o]' $LOGallowed_campaignsSQL;";
 			$rslt=mysql_to_mysqli($stmt, $link);
 			$campstatus_to_print = mysqli_num_rows($rslt);
 			$p=0;
@@ -34379,83 +34985,15 @@ if ($ADD==301)
 				echo "$row[0] ";
 				$p++;
 				}
-			if ($p<1) 
-				{echo "<font color=grey><DEL>"._QXZ("NONE")."</DEL></font>";}
 			echo "</td>";
-			echo "<td><font size=1><a href=\"$PHP_SELF?ADD=31&SUB=201&campaign_id=$campaigns_id_list[$o]\">"._QXZ("MODIFY PRESETS")."</a></td></tr>\n";
+			echo "<td><font size=1><a href=\"$PHP_SELF?ADD=31&SUB=202&campaign_id=$campaigns_id_list[$o]\">"._QXZ("MODIFY AC-CIDS")."</a></td></tr>\n";
 
 			$k++;
+			$o++;
 			}
-		$o++;
+
+		echo "</TABLE></center>\n";
 		}
-
-	echo "</TABLE></center>\n";
-	}
-
-
-######################
-# ADD=302 display campaign areacode cid counts
-######################
-if ($ADD==302)
-	{
-	echo "<TABLE><TR><TD>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	echo "<br>"._QXZ("CAMPAIGN AREACODE CID LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("CAMPAIGN")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("CUSTOM CID")."</B></td>\n";
-	echo "<td><B>"._QXZ("AC-CIDS")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
-
-	$stmt="SELECT campaign_id,campaign_name,use_custom_cid from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$campaigns_to_print = mysqli_num_rows($rslt);
-
-	$o=0;
-	while ($campaigns_to_print > $o) 
-		{
-		$row=mysqli_fetch_row($rslt);
-		$campaigns_id_list[$o] =	$row[0];
-		$campaigns_name_list[$o] =	$row[1];
-		$use_custom_cid_list[$o] =	$row[2];
-		$o++;
-		}
-
-	$o=0;
-	$k=0;
-	while ($campaigns_to_print > $o) 
-		{
-		if (preg_match('/1$|3$|5$|7$|9$/i', $k))
-			{$bgcolor='class="records_list_x"';} 
-		else
-			{$bgcolor='class="records_list_y"';}
-		echo "<tr $bgcolor"; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='$PHP_SELF?ADD=31&SUB=202&campaign_id=$campaigns_id_list[$o]'\"";} echo "><td><a href=\"$PHP_SELF?ADD=31&SUB=202&campaign_id=$campaigns_id_list[$o]\"><font size=1 color=black>$campaigns_id_list[$o]</a></td>";
-		echo "<td><font size=1> $campaigns_name_list[$o] </td>";
-		echo "<td><font size=1> "._QXZ("$use_custom_cid_list[$o]")." </td>";
-		echo "<td><font size=1> ";
-
-		$stmt="SELECT count(*) from vicidial_campaign_cid_areacodes where campaign_id='$campaigns_id_list[$o]' $LOGallowed_campaignsSQL;";
-		$rslt=mysql_to_mysqli($stmt, $link);
-		$campstatus_to_print = mysqli_num_rows($rslt);
-		$p=0;
-		while ( ($campstatus_to_print > $p) and ($p < 10) )
-			{
-			$row=mysqli_fetch_row($rslt);
-			echo "$row[0] ";
-			$p++;
-			}
-		echo "</td>";
-		echo "<td><font size=1><a href=\"$PHP_SELF?ADD=31&SUB=202&campaign_id=$campaigns_id_list[$o]\">"._QXZ("MODIFY AC-CIDS")."</a></td></tr>\n";
-
-		$k++;
-		$o++;
-		}
-
-	echo "</TABLE></center>\n";
 	}
 
 
@@ -40797,62 +41335,65 @@ if ($ADD==3311)
 ######################
 if ($ADD==1320)
 	{
-	echo "<TABLE><TR><TD>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	echo "<br>"._QXZ("REMOTE AGENT EXTENSION OVERRIDE LISTINGS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr>\n";
-	echo "<td><B>"._QXZ("DID")."</B></td>\n";
-	echo "<td><B>"._QXZ("NAME")."</B></td>\n";
-	echo "<td><B>"._QXZ("RA-EXTENS")."</B></td>\n";
-	echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
-	echo "</tr>\n";
-
-	$stmt="SELECT did_id,did_pattern,did_description from vicidial_inbound_dids $whereLOGadmin_viewable_groupsSQL order by did_id;";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$dids_to_print = mysqli_num_rows($rslt);
-
-	$o=0;
-	while ($dids_to_print > $o) 
+	if ( ($LOGmodify_dids==1) and ($SSdid_ra_extensions_enabled > 0) )
 		{
-		$row=mysqli_fetch_row($rslt);
-		$dids_id_list[$o] =			$row[0];
-		$did_pattern_list[$o] =		$row[1];
-		$did_description_list[$o] =	$row[2];
-		$o++;
-		}
+		echo "<TABLE><TR><TD>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	$o=0;
-	$k=0;
-	while ($dids_to_print > $o) 
-		{
-		if (preg_match('/1$|3$|5$|7$|9$/i', $k))
-			{$bgcolor='class="records_list_x"';} 
-		else
-			{$bgcolor='class="records_list_y"';}
-		echo "<tr $bgcolor"; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='$PHP_SELF?ADD=3321&did_id=$dids_id_list[$o]'\"";} echo "><td><a href=\"$PHP_SELF?ADD=3321&did_id=$dids_id_list[$o]\"><font size=1 color=black>$did_pattern_list[$o]</a></td>";
-		echo "<td><font size=1> $did_description_list[$o] </td>";
-		echo "<td><font size=1> ";
+		echo "<br>"._QXZ("REMOTE AGENT EXTENSION OVERRIDE LISTINGS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr>\n";
+		echo "<td><B>"._QXZ("DID")."</B></td>\n";
+		echo "<td><B>"._QXZ("NAME")."</B></td>\n";
+		echo "<td><B>"._QXZ("RA-EXTENS")."</B></td>\n";
+		echo "<td><B>"._QXZ("MODIFY")."</B></td>\n";
+		echo "</tr>\n";
 
-		$stmt="SELECT count(*) from vicidial_did_ra_extensions where did_id='$dids_id_list[$o]';";
+		$stmt="SELECT did_id,did_pattern,did_description from vicidial_inbound_dids $whereLOGadmin_viewable_groupsSQL order by did_id;";
 		$rslt=mysql_to_mysqli($stmt, $link);
-		$didstatus_to_print = mysqli_num_rows($rslt);
-		$p=0;
-		while ( ($didstatus_to_print > $p) and ($p < 10) )
+		$dids_to_print = mysqli_num_rows($rslt);
+
+		$o=0;
+		while ($dids_to_print > $o) 
 			{
 			$row=mysqli_fetch_row($rslt);
-			echo "$row[0] ";
-			$p++;
+			$dids_id_list[$o] =			$row[0];
+			$did_pattern_list[$o] =		$row[1];
+			$did_description_list[$o] =	$row[2];
+			$o++;
 			}
-		echo "</td>";
-		echo "<td><font size=1><a href=\"$PHP_SELF?ADD=3321&did_id=$dids_id_list[$o]\">"._QXZ("MODIFY RA-EXTENS")."</a></td></tr>\n";
 
-		$k++;
-		$o++;
+		$o=0;
+		$k=0;
+		while ($dids_to_print > $o) 
+			{
+			if (preg_match('/1$|3$|5$|7$|9$/i', $k))
+				{$bgcolor='class="records_list_x"';} 
+			else
+				{$bgcolor='class="records_list_y"';}
+			echo "<tr $bgcolor"; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='$PHP_SELF?ADD=3321&did_id=$dids_id_list[$o]'\"";} echo "><td><a href=\"$PHP_SELF?ADD=3321&did_id=$dids_id_list[$o]\"><font size=1 color=black>$did_pattern_list[$o]</a></td>";
+			echo "<td><font size=1> $did_description_list[$o] </td>";
+			echo "<td><font size=1> ";
+
+			$stmt="SELECT count(*) from vicidial_did_ra_extensions where did_id='$dids_id_list[$o]';";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$didstatus_to_print = mysqli_num_rows($rslt);
+			$p=0;
+			while ( ($didstatus_to_print > $p) and ($p < 10) )
+				{
+				$row=mysqli_fetch_row($rslt);
+				echo "$row[0] ";
+				$p++;
+				}
+			echo "</td>";
+			echo "<td><font size=1><a href=\"$PHP_SELF?ADD=3321&did_id=$dids_id_list[$o]\">"._QXZ("MODIFY RA-EXTENS")."</a></td></tr>\n";
+
+			$k++;
+			$o++;
+			}
+
+		echo "</TABLE></center>\n";
 		}
-
-	echo "</TABLE></center>\n";
 	}
 
 
@@ -48366,36 +48907,39 @@ if ($ADD==331111111111111)
 ######################
 if ($ADD==241111111111111)
 	{
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-	$stmt="SELECT count(*) from vicidial_qc_codes where code='$code';";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$row=mysqli_fetch_row($rslt);
-	if ($row[0] > 0)
-		{echo "<br>"._QXZ("QC STATUS CODE NOT ADDED - there is already a qc status code in the system with this name").": $row[0]\n";}
-	else
+	if ( ($LOGmodify_servers==1) and ($SSqc_features_active > 0) )
 		{
-		if ( (strlen($code) < 1) or (strlen($code_name) < 2) )
-			{
-			echo "<br>"._QXZ("QC STATUS CODE NOT ADDED - Please go back and look at the data you entered")."\n";
-			echo "<br>"._QXZ("code must be between 1 and 8 characters in length")."\n";
-			echo "<br>"._QXZ("code name must be between 2 and 30 characters in length")."\n";
-			}
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+		$stmt="SELECT count(*) from vicidial_qc_codes where code='$code';";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$row=mysqli_fetch_row($rslt);
+		if ($row[0] > 0)
+			{echo "<br>"._QXZ("QC STATUS CODE NOT ADDED - there is already a qc status code in the system with this name").": $row[0]\n";}
 		else
 			{
-			echo "<br><b>"._QXZ("QC STATUS CODE ADDED").": $code_name - $code</B>\n";
-			if (isset($_POST["qc_category"])) {$qc_category=$_POST["qc_category"];}
-			$qc_category = preg_replace('/[^-_0-9\p{L}]/u','',$qc_category);
+			if ( (strlen($code) < 1) or (strlen($code_name) < 2) )
+				{
+				echo "<br>"._QXZ("QC STATUS CODE NOT ADDED - Please go back and look at the data you entered")."\n";
+				echo "<br>"._QXZ("code must be between 1 and 8 characters in length")."\n";
+				echo "<br>"._QXZ("code name must be between 2 and 30 characters in length")."\n";
+				}
+			else
+				{
+				echo "<br><b>"._QXZ("QC STATUS CODE ADDED").": $code_name - $code</B>\n";
+				if (isset($_POST["qc_category"])) {$qc_category=$_POST["qc_category"];}
+				$qc_category = preg_replace('/[^-_0-9\p{L}]/u','',$qc_category);
 
-			$stmt="INSERT INTO vicidial_qc_codes (code,code_name,qc_result_type) values('$code','$code_name','$qc_category');";
-			$rslt=mysql_to_mysqli($stmt, $link);
+				$stmt="INSERT INTO vicidial_qc_codes (code,code_name,qc_result_type) values('$code','$code_name','$qc_category');";
+				$rslt=mysql_to_mysqli($stmt, $link);
 
-			### LOG INSERTION Admin Log Table ###
-			$SQL_log = "$stmt|";
-			$SQL_log = preg_replace('/;/', '', $SQL_log);
-			$SQL_log = addslashes($SQL_log);
-			$stmt="INSERT INTO vicidial_admin_log set event_date='$SQLdate', user='$PHP_AUTH_USER', ip_address='$ip', event_section='QCSTATUSES', event_type='ADD', record_id='$code', event_code='ADMIN ADD QC STATUS', event_sql=\"$SQL_log\", event_notes='';";
-			if ($DB) {echo "|$stmt|\n";}
-			$rslt=mysql_to_mysqli($stmt, $link);
+				### LOG INSERTION Admin Log Table ###
+				$SQL_log = "$stmt|";
+				$SQL_log = preg_replace('/;/', '', $SQL_log);
+				$SQL_log = addslashes($SQL_log);
+				$stmt="INSERT INTO vicidial_admin_log set event_date='$SQLdate', user='$PHP_AUTH_USER', ip_address='$ip', event_section='QCSTATUSES', event_type='ADD', record_id='$code', event_code='ADMIN ADD QC STATUS', event_sql=\"$SQL_log\", event_notes='';";
+				if ($DB) {echo "|$stmt|\n";}
+				$rslt=mysql_to_mysqli($stmt, $link);
+				}
 			}
 		}
 	$ADD=341111111111111;
@@ -48487,32 +49031,35 @@ if ($ADD==341111111111111)
 ######################
 if ($ADD==550)
 	{
-	echo "<TABLE><TR><TD>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	echo "<br>"._QXZ("SEARCH FOR A USER")."<form action=$PHP_SELF method=POST>\n";
-	echo "<input type=hidden name=ADD value=660>\n";
-	echo "<center><TABLE width=$section_width cellspacing=3>\n";
-	echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("User Number").": </td><td align=left><input type=text name=user size=20 maxlength=20></td></tr>\n";
-	echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("Full Name").": </td><td align=left><input type=text name=full_name size=30 maxlength=30></td></tr>\n";
-	echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("User Level").": </td><td align=left><select size=1 name=user_level><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></td></tr>\n";
-	echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("User Group").": </td><td align=left><select size=1 name=user_group>\n";
-
-	$stmt="SELECT user_group,group_name from vicidial_user_groups $whereLOGadmin_viewable_groupsSQL order by user_group";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$groups_to_print = mysqli_num_rows($rslt);
-	$o=0;
-	$groups_list='';
-	while ($groups_to_print > $o) 
+	if ($LOGmodify_users==1)
 		{
-		$rowx=mysqli_fetch_row($rslt);
-		$groups_list .= "<option value=\"$rowx[0]\">$rowx[0] - $rowx[1]</option>\n";
-		$o++;
-		}
-	echo "$groups_list</select></td></tr>\n";
+		echo "<TABLE><TR><TD>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<tr bgcolor=#$SSstd_row4_background><td align=center colspan=2><input style='background-color:#$SSbutton_color' type=submit name=search value='"._QXZ("search")."'></td></tr>\n";
-	echo "</TABLE></center>\n";
+		echo "<br>"._QXZ("SEARCH FOR A USER")."<form action=$PHP_SELF method=POST>\n";
+		echo "<input type=hidden name=ADD value=660>\n";
+		echo "<center><TABLE width=$section_width cellspacing=3>\n";
+		echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("User Number").": </td><td align=left><input type=text name=user size=20 maxlength=20></td></tr>\n";
+		echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("Full Name").": </td><td align=left><input type=text name=full_name size=30 maxlength=30></td></tr>\n";
+		echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("User Level").": </td><td align=left><select size=1 name=user_level><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></td></tr>\n";
+		echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("User Group").": </td><td align=left><select size=1 name=user_group>\n";
+
+		$stmt="SELECT user_group,group_name from vicidial_user_groups $whereLOGadmin_viewable_groupsSQL order by user_group";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$groups_to_print = mysqli_num_rows($rslt);
+		$o=0;
+		$groups_list='';
+		while ($groups_to_print > $o) 
+			{
+			$rowx=mysqli_fetch_row($rslt);
+			$groups_list .= "<option value=\"$rowx[0]\">$rowx[0] - $rowx[1]</option>\n";
+			$o++;
+			}
+		echo "$groups_list</select></td></tr>\n";
+
+		echo "<tr bgcolor=#$SSstd_row4_background><td align=center colspan=2><input style='background-color:#$SSbutton_color' type=submit name=search value='"._QXZ("search")."'></td></tr>\n";
+		echo "</TABLE></center>\n";
+		}
 	}
 
 
@@ -48521,40 +49068,42 @@ if ($ADD==550)
 ######################
 if ($ADD==660)
 	{
-	echo "<TABLE><TR><TD>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	$SQL = '';
-	if ($user) {$SQL .= " user LIKE \"%$user%\" and";}
-	if ($full_name) {$SQL .= " full_name LIKE \"%$full_name%\" and";}
-	if ($user_level > 0) {$SQL .= " user_level LIKE \"%$user_level%\" and";}
-	if ($user_group) {$SQL .= " user_group = '$user_group' and";}
-	$SQL = preg_replace('/\sand$/i', '', $SQL);
-	if (strlen($SQL)>5) {$SQL = "and $SQL";}
-
-	$stmt="SELECT user_id,user,pass,full_name,user_level,user_group,phone_login,phone_pass,delete_users,delete_user_groups,delete_lists,delete_campaigns,delete_ingroups,delete_remote_agents,load_leads,campaign_detail,ast_admin_access,ast_delete_phones,delete_scripts,modify_leads,hotkeys_active,change_agent_campaign,agent_choose_ingroups,closer_campaigns,scheduled_callbacks,agentonly_callbacks,agentcall_manual,vicidial_recording,vicidial_transfers,delete_filters,alter_agent_interface_options,closer_default_blended,delete_call_times,modify_call_times,modify_users,modify_campaigns,modify_lists,modify_scripts,modify_filters,modify_ingroups,modify_usergroups,modify_remoteagents,modify_servers,view_reports,vicidial_recording_override,alter_custdata_override,qc_enabled,qc_user_level,qc_pass,qc_finish,qc_commit,add_timeclock_log,modify_timeclock_log,delete_timeclock_log,alter_custphone_override,vdc_agent_api_access,modify_inbound_dids,delete_inbound_dids,active,alert_enabled,download_lists,agent_shift_enforcement_override,manager_shift_enforcement_override,shift_override_flag,export_reports,delete_from_dnc,email,user_code,territory,allow_alerts,export_gdpr_leads from vicidial_users where user_level <= $LOGuser_level $LOGadmin_viewable_groupsSQL $SQL order by full_name desc;";
-#	echo "\n|$stmt|\n";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$people_to_print = mysqli_num_rows($rslt);
-
-	echo "<br>"._QXZ("SEARCH RESULTS").":\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-
-	$o=0;
-	while ($people_to_print > $o) 
+	if ($LOGmodify_users==1)
 		{
-		$row=mysqli_fetch_row($rslt);
-		if (preg_match('/1$|3$|5$|7$|9$/i', $o))
-			{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
-		else
-			{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
-		echo "<tr $bgcolor><td><font size=1>$row[1]</td><td><font size=1>$row[3]</td><td><font size=1>$row[4]</td><td><font size=1>$row[5]</td>";
-		echo "<td><font size=1><a href=\"$PHP_SELF?ADD=3&user=$row[1]\">"._QXZ("MODIFY")."</a> | <a href=\"./user_stats.php?user=$row[1]\">"._QXZ("STATS")."</a> | <a href=\"./user_status.php?user=$row[1]\">"._QXZ("STATUS")."</a> | <a href=\"./AST_agent_time_sheet.php?agent=$row[1]\">"._QXZ("TIME")."</a></td></tr>\n";
-		$o++;
+		echo "<TABLE><TR><TD>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		$SQL = '';
+		if ($user) {$SQL .= " user LIKE \"%$user%\" and";}
+		if ($full_name) {$SQL .= " full_name LIKE \"%$full_name%\" and";}
+		if ($user_level > 0) {$SQL .= " user_level LIKE \"%$user_level%\" and";}
+		if ($user_group) {$SQL .= " user_group = '$user_group' and";}
+		$SQL = preg_replace('/\sand$/i', '', $SQL);
+		if (strlen($SQL)>5) {$SQL = "and $SQL";}
+
+		$stmt="SELECT user_id,user,pass,full_name,user_level,user_group,phone_login,phone_pass,delete_users,delete_user_groups,delete_lists,delete_campaigns,delete_ingroups,delete_remote_agents,load_leads,campaign_detail,ast_admin_access,ast_delete_phones,delete_scripts,modify_leads,hotkeys_active,change_agent_campaign,agent_choose_ingroups,closer_campaigns,scheduled_callbacks,agentonly_callbacks,agentcall_manual,vicidial_recording,vicidial_transfers,delete_filters,alter_agent_interface_options,closer_default_blended,delete_call_times,modify_call_times,modify_users,modify_campaigns,modify_lists,modify_scripts,modify_filters,modify_ingroups,modify_usergroups,modify_remoteagents,modify_servers,view_reports,vicidial_recording_override,alter_custdata_override,qc_enabled,qc_user_level,qc_pass,qc_finish,qc_commit,add_timeclock_log,modify_timeclock_log,delete_timeclock_log,alter_custphone_override,vdc_agent_api_access,modify_inbound_dids,delete_inbound_dids,active,alert_enabled,download_lists,agent_shift_enforcement_override,manager_shift_enforcement_override,shift_override_flag,export_reports,delete_from_dnc,email,user_code,territory,allow_alerts,export_gdpr_leads from vicidial_users where user_level <= $LOGuser_level $LOGadmin_viewable_groupsSQL $SQL order by full_name desc;";
+	#	echo "\n|$stmt|\n";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$people_to_print = mysqli_num_rows($rslt);
+
+		echo "<br>"._QXZ("SEARCH RESULTS").":\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+
+		$o=0;
+		while ($people_to_print > $o) 
+			{
+			$row=mysqli_fetch_row($rslt);
+			if (preg_match('/1$|3$|5$|7$|9$/i', $o))
+				{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
+			else
+				{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
+			echo "<tr $bgcolor><td><font size=1>$row[1]</td><td><font size=1>$row[3]</td><td><font size=1>$row[4]</td><td><font size=1>$row[5]</td>";
+			echo "<td><font size=1><a href=\"$PHP_SELF?ADD=3&user=$row[1]\">"._QXZ("MODIFY")."</a> | <a href=\"./user_stats.php?user=$row[1]\">"._QXZ("STATS")."</a> | <a href=\"./user_status.php?user=$row[1]\">"._QXZ("STATUS")."</a> | <a href=\"./AST_agent_time_sheet.php?agent=$row[1]\">"._QXZ("TIME")."</a></td></tr>\n";
+			$o++;
+			}
+
+		echo "</TABLE></center>\n";
 		}
-
-	echo "</TABLE></center>\n";
-
 	}
 
 
@@ -48697,55 +49246,58 @@ if ($ADD==8111)
 ######################
 if ($ADD==82)
 	{
-	$USERlink='stage=USERIDDOWN';
-	$GROUPlink='stage=GROUPDOWN';
-	$ENDATElink='stage=ENDATEDOWN';
-	$SQLorder='order by ';
-	if (preg_match("/USERIDDOWN/i",$stage)) {$SQLorder='order by user desc,';   $USERlink='stage=USERIDUP';}
-	if (preg_match("/GROUPDOWN/i",$stage)) {$SQLorder='order by user_group desc,';   $NAMElink='stage=NAMEUP';}
-	if (preg_match("/ENDATEDOWN/i",$stage)) {$SQLorder='order by entry_time desc,';   $LEVELlink='stage=LEVELUP';}
-
-	$stmt="SELECT callback_id,lead_id,list_id,campaign_id,status,entry_time,callback_time,modify_date,user,recipient,comments,user_group from vicidial_callbacks where status IN('ACTIVE','LIVE') $CBquerySQLwhere $SQLorder recipient,status desc,callback_time;";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$cb_to_print = mysqli_num_rows($rslt);
-
-	echo "<TABLE><TR><TD>\n";
-	echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
-	echo "<tr bgcolor=black>\n";
-	echo "<td><font size=1 color=white>"._QXZ("LEAD")."</td><td><font size=1 color=white>"._QXZ("LIST")."</td>\n";
-	echo "<td><font size=1 color=white> "._QXZ("CAMPAIGN")."</td>\n";
-	echo "<td><a href=\"$PHP_SELF?$oldADD&$ENDATElink\"><font size=1 color=white><B>"._QXZ("ENTRY DATE")."</B></a></td>\n";
-	echo "<td><font size=1 color=white>"._QXZ("CALLBACK DATE")."</td>\n";
-	echo "<td><a href=\"$PHP_SELF?$oldADD&$USERlink\"><font size=1 color=white><B>"._QXZ("USER")."</B></a></td>\n";
-	echo "<td><font size=1 color=white>"._QXZ("RECIPIENT")."</td>\n";
-	echo "<td><font size=1 color=white>"._QXZ("STATUS")."</td>\n";
-	echo "<td><a href=\"$PHP_SELF?$oldADD&$GROUPlink\"><font size=1 color=white><B>"._QXZ("GROUP")."</B></a></td></tr>\n";
-
-	$o=0;
-	while ($cb_to_print > $o) 
+	if ($LOGmodify_users==1)
 		{
-		$row=mysqli_fetch_row($rslt);
-		if (preg_match('/1$|3$|5$|7$|9$/i', $o))
-			{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
-		else
-			{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
-		echo "<tr $bgcolor>";
-		echo "<td><font size=1><A HREF=\"admin_modify_lead.php?lead_id=$row[1]\" onclick=\"javascript:window.open('admin_modify_lead.php?lead_id=$row[1]', '_blank');return false;\">$row[1]</A></font></td>\n";
-		echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=311&list_id=$row[2]\">$row[2]</A></td>";
-		echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=31&campaign_id=$row[3]\">$row[3]</A></td>";
-		echo "<td><font size=1>$row[5]</td>";
-		echo "<td><font size=1>$row[6]</td>";
-		echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=3&user=$row[8]\">$row[8]</A></td>";
-		echo "<td><font size=1>"._QXZ("$row[9]")."</td>";
-		echo "<td><font size=1>"._QXZ("$row[4]")."</td>";
-		echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=311111&user_group=$row[11]\">$row[11]</A></td>";
-		echo "</tr>\n";
-		$o++;
+		$USERlink='stage=USERIDDOWN';
+		$GROUPlink='stage=GROUPDOWN';
+		$ENDATElink='stage=ENDATEDOWN';
+		$SQLorder='order by ';
+		if (preg_match("/USERIDDOWN/i",$stage)) {$SQLorder='order by user desc,';   $USERlink='stage=USERIDUP';}
+		if (preg_match("/GROUPDOWN/i",$stage)) {$SQLorder='order by user_group desc,';   $NAMElink='stage=NAMEUP';}
+		if (preg_match("/ENDATEDOWN/i",$stage)) {$SQLorder='order by entry_time desc,';   $LEVELlink='stage=LEVELUP';}
+
+		$stmt="SELECT callback_id,lead_id,list_id,campaign_id,status,entry_time,callback_time,modify_date,user,recipient,comments,user_group from vicidial_callbacks where status IN('ACTIVE','LIVE') $CBquerySQLwhere $SQLorder recipient,status desc,callback_time;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		$cb_to_print = mysqli_num_rows($rslt);
+
+		echo "<TABLE><TR><TD>\n";
+		echo "<center><TABLE width=$section_width cellspacing=0 cellpadding=1>\n";
+		echo "<tr bgcolor=black>\n";
+		echo "<td><font size=1 color=white>"._QXZ("LEAD")."</td><td><font size=1 color=white>"._QXZ("LIST")."</td>\n";
+		echo "<td><font size=1 color=white> "._QXZ("CAMPAIGN")."</td>\n";
+		echo "<td><a href=\"$PHP_SELF?$oldADD&$ENDATElink\"><font size=1 color=white><B>"._QXZ("ENTRY DATE")."</B></a></td>\n";
+		echo "<td><font size=1 color=white>"._QXZ("CALLBACK DATE")."</td>\n";
+		echo "<td><a href=\"$PHP_SELF?$oldADD&$USERlink\"><font size=1 color=white><B>"._QXZ("USER")."</B></a></td>\n";
+		echo "<td><font size=1 color=white>"._QXZ("RECIPIENT")."</td>\n";
+		echo "<td><font size=1 color=white>"._QXZ("STATUS")."</td>\n";
+		echo "<td><a href=\"$PHP_SELF?$oldADD&$GROUPlink\"><font size=1 color=white><B>"._QXZ("GROUP")."</B></a></td></tr>\n";
+
+		$o=0;
+		while ($cb_to_print > $o) 
+			{
+			$row=mysqli_fetch_row($rslt);
+			if (preg_match('/1$|3$|5$|7$|9$/i', $o))
+				{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
+			else
+				{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
+			echo "<tr $bgcolor>";
+			echo "<td><font size=1><A HREF=\"admin_modify_lead.php?lead_id=$row[1]\" onclick=\"javascript:window.open('admin_modify_lead.php?lead_id=$row[1]', '_blank');return false;\">$row[1]</A></font></td>\n";
+			echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=311&list_id=$row[2]\">$row[2]</A></td>";
+			echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=31&campaign_id=$row[3]\">$row[3]</A></td>";
+			echo "<td><font size=1>$row[5]</td>";
+			echo "<td><font size=1>$row[6]</td>";
+			echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=3&user=$row[8]\">$row[8]</A></td>";
+			echo "<td><font size=1>"._QXZ("$row[9]")."</td>";
+			echo "<td><font size=1>"._QXZ("$row[4]")."</td>";
+			echo "<td><font size=1><A HREF=\"$PHP_SELF?ADD=311111&user_group=$row[11]\">$row[11]</A></td>";
+			echo "</tr>\n";
+			$o++;
+			}
+
+		echo "</TABLE></center>\n";
+
+		echo "$CBinactiveLINK";
 		}
-
-	echo "</TABLE></center>\n";
-
-	echo "$CBinactiveLINK";
 	}
 
 
@@ -53226,102 +53778,111 @@ if ($ADD==999998)
 ######################
 if ($ADD==999997)
 	{
-	$show_form=1;
-	if ( ($stage=='SUBMIT') or ($stage==_QXZ("SUBMIT")) )
+	$user = $PHP_AUTH_USER;
+	if ($user==$PHP_AUTH_USER)
 		{
-		if ( (mb_strlen($pass,'utf-8') > 100) or (strlen($pass) < 2) or ($pass==$PHP_AUTH_PW) or ( ($SSrequire_password_length > 0) and ($SSrequire_password_length > strlen($pass)) ) )
+		$show_form=1;
+		if ( ($stage=='SUBMIT') or ($stage==_QXZ("SUBMIT")) )
 			{
-			echo _QXZ("Password has not been changed, please try again")." |1|" . strlen($pass);
-			if ( (mb_strlen($pass,'utf-8') > 100) or (strlen($pass) < 2) )
+			if ( (mb_strlen($pass,'utf-8') > 100) or (strlen($pass) < 2) or ($pass==$PHP_AUTH_PW) or ( ($SSrequire_password_length > 0) and ($SSrequire_password_length > strlen($pass)) ) )
 				{
-				echo "<br>"._QXZ("Your password must be between 2 and 100 characters in length")."\n";
+				echo _QXZ("Password has not been changed, please try again")." |1|" . strlen($pass);
+				if ( (mb_strlen($pass,'utf-8') > 100) or (strlen($pass) < 2) )
+					{
+					echo "<br>"._QXZ("Your password must be between 2 and 100 characters in length")."\n";
+					}
+				if ($pass==$PHP_AUTH_PW)
+					{
+					echo "<br>"._QXZ("You cannot use the same password as your last password")."\n";
+					}
+				if ($SSrequire_password_length > 0)
+					{
+					echo "<br>"._QXZ("Password must be at least $SSrequire_password_length characters long")."\n";
+					}
 				}
-			if ($pass==$PHP_AUTH_PW)
-				{
-				echo "<br>"._QXZ("You cannot use the same password as your last password")."\n";
-				}
-			if ($SSrequire_password_length > 0)
-				{
-				echo "<br>"._QXZ("Password must be at least $SSrequire_password_length characters long")."\n";
-				}
-			}
-		else
-			{
-			$pass_hash='';
-			$pass_checkSQL="pass='$pass'";
-			if ( ($SSpass_hash_enabled > 0) and (strlen($pass) > 1) )
-				{
-				$pass = preg_replace("/\'|\"|\\\\|;|<|>| /","",$pass);
-				$pass_hash = exec("../agc/bp.pl --pass=$pass");
-				$pass_hash = preg_replace("/PHASH: |\n|\r|\t| /",'',$pass_hash);
-				$pass_checkSQL="pass_hash='$pass_hash'";
-				$pass='';
-				}
-
-			$stmt="SELECT count(*) from vicidial_users where user='$user' and active='Y' and user_level > 1;";
-			$rslt=mysql_to_mysqli($stmt, $link);
-			if ($DB) {echo "$stmt\n";}
-			$userpass_to_print = mysqli_num_rows($rslt);
-			if ($userpass_to_print < 1)
-				{echo _QXZ("Password has not been changed, please try again")." |2|$userpass_to_print";}
 			else
 				{
-				$row=mysqli_fetch_row($rslt);
-				if ($row[0] < 1)
-					{echo _QXZ("Password has not been changed, please try again")." |3|$row[0]";}
+				$pass_hash='';
+				$pass_checkSQL="pass='$pass'";
+				if ( ($SSpass_hash_enabled > 0) and (strlen($pass) > 1) )
+					{
+					$pass = preg_replace("/\'|\"|\\\\|;|<|>| /","",$pass);
+					$pass_hash = exec("../agc/bp.pl --pass=$pass");
+					$pass_hash = preg_replace("/PHASH: |\n|\r|\t| /",'',$pass_hash);
+					$pass_checkSQL="pass_hash='$pass_hash'";
+					$pass='';
+					}
+
+				$stmt="SELECT count(*) from vicidial_users where user='$user' and active='Y' and user_level > 1;";
+				$rslt=mysql_to_mysqli($stmt, $link);
+				if ($DB) {echo "$stmt\n";}
+				$userpass_to_print = mysqli_num_rows($rslt);
+				if ($userpass_to_print < 1)
+					{echo _QXZ("Password has not been changed, please try again")." |2|$userpass_to_print";}
 				else
 					{
-					$stmt="SELECT count(*) from vicidial_users where user='$user' and $pass_checkSQL;";
-					$rslt=mysql_to_mysqli($stmt, $link);
-					if ($DB) {echo "$stmt\n";}
-					$userpass_to_print = mysqli_num_rows($rslt);
-					if ($userpass_to_print < 1)
-						{echo _QXZ("Password has not been changed, please try again")." |4|$userpass_to_print";}
+					$row=mysqli_fetch_row($rslt);
+					if ($row[0] < 1)
+						{echo _QXZ("Password has not been changed, please try again")." |3|$row[0]";}
 					else
 						{
-						$row=mysqli_fetch_row($rslt);
-						if ($row[0] > 0)
-							{echo _QXZ("You cannot use the same password as your last password, please try again")." |5|$row[0]";}
+						$stmt="SELECT count(*) from vicidial_users where user='$user' and $pass_checkSQL;";
+						$rslt=mysql_to_mysqli($stmt, $link);
+						if ($DB) {echo "$stmt\n";}
+						$userpass_to_print = mysqli_num_rows($rslt);
+						if ($userpass_to_print < 1)
+							{echo _QXZ("Password has not been changed, please try again")." |4|$userpass_to_print";}
 						else
 							{
-							$show_form=0;
+							$row=mysqli_fetch_row($rslt);
+							if ($row[0] > 0)
+								{echo _QXZ("You cannot use the same password as your last password, please try again")." |5|$row[0]";}
+							else
+								{
+								$show_form=0;
 
-							$stmt="UPDATE vicidial_users SET pass='$pass',pass_hash='$pass_hash',force_change_password='N',failed_login_count=0 where user='$user' and force_change_password='Y' and active='Y' and user_level > 6;";
-							$rslt=mysql_to_mysqli($stmt, $link);
+								$stmt="UPDATE vicidial_users SET pass='$pass',pass_hash='$pass_hash',force_change_password='N',failed_login_count=0 where user='$user' and force_change_password='Y' and active='Y' and user_level > 6;";
+								$rslt=mysql_to_mysqli($stmt, $link);
 
-							### LOG INSERTION Admin Log Table ###
-							$SQL_log = "$stmt|";
-							$SQL_log = preg_replace('/;/', '', $SQL_log);
-							$SQL_log = addslashes($SQL_log);
-							$stmt="INSERT INTO vicidial_admin_log set event_date='$SQLdate', user='$PHP_AUTH_USER', ip_address='$ip', event_section='USERS', event_type='MODIFY', record_id='$user', event_code='USER FORCE CHANGE PASSWORD', event_sql=\"$SQL_log\", event_notes='';";
-							if ($DB) {echo "|$stmt|\n";}
-							$rslt=mysql_to_mysqli($stmt, $link);
+								### LOG INSERTION Admin Log Table ###
+								$SQL_log = "$stmt|";
+								$SQL_log = preg_replace('/;/', '', $SQL_log);
+								$SQL_log = addslashes($SQL_log);
+								$stmt="INSERT INTO vicidial_admin_log set event_date='$SQLdate', user='$PHP_AUTH_USER', ip_address='$ip', event_section='USERS', event_type='MODIFY', record_id='$user', event_code='USER FORCE CHANGE PASSWORD', event_sql=\"$SQL_log\", event_notes='';";
+								if ($DB) {echo "|$stmt|\n";}
+								$rslt=mysql_to_mysqli($stmt, $link);
 
-							echo _QXZ("Password has been updated, you may now continue")."\n";
+								echo _QXZ("Password has been updated, you may now continue")."\n";
+								}
 							}
 						}
 					}
 				}
 			}
+		if ($show_form > 0)
+			{
+			echo "<TABLE><TR><TD>\n";
+			echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+			echo "<br>"._QXZ("CHANGE PASSWORD")."<form action=$PHP_SELF method=POST name=userform id=userform>\n";
+			echo "<input type=hidden name=ADD value=999997>\n";
+			echo "<input type=hidden name=DB value=\"$DB\">\n";
+			echo "<input type=hidden name=stage value=SUBMIT>\n";
+			echo "<input type=hidden name=user value=\"$PHP_AUTH_USER\">\n";
+			echo "<center><TABLE width=$section_width cellspacing=3>\n";
+
+			echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("New Password").": </td><td align=left style=\"display:table-cell; vertical-align:middle;\" NOWRAP><input type=text id=reg_pass name=pass size=50 maxlength=100 onkeyup=\"return pwdChanged('reg_pass','reg_pass_img','pass_length','$SSrequire_password_length');\"> &nbsp; &nbsp; <font size=1>"._QXZ("Strength").":</font> <IMG id=reg_pass_img src='images/pixel.gif' style=\"vertical-align:middle;\" onLoad=\"return pwdChanged('reg_pass','reg_pass_img','pass_length','$SSrequire_password_length');\"> &nbsp; <font size=1> "._QXZ("Length").": <span id=pass_length name=pass_length>0</span></font></td></tr>\n";
+
+			echo "<tr bgcolor=#$SSstd_row4_background><td align=left colspan=2>"._QXZ("You are required to change your password before you can continue on to Administration. The longer the password is, the stronger it will be. Your password must be from 2 to 100 characters in length and cannot contain any characters that are not letters or numbers. Be sure that this password is something that you can remember, because as soon as you make this change you will be prompted to enter your new password to log back in to Administration")."</td></tr>\n";
+
+			echo "<tr bgcolor=#$SSstd_row4_background><td align=center colspan=2><input style='background-color:#$SSbutton_color' type=submit name=SUBMIT value='"._QXZ("SUBMIT")."'></td></tr>\n";
+			echo "</TABLE></center></form>\n";
+			}
 		}
-	if ($show_form > 0)
+	else
 		{
-		echo "<TABLE><TR><TD>\n";
-		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-		echo "<br>"._QXZ("CHANGE PASSWORD")."<form action=$PHP_SELF method=POST name=userform id=userform>\n";
-		echo "<input type=hidden name=ADD value=999997>\n";
-		echo "<input type=hidden name=DB value=\"$DB\">\n";
-		echo "<input type=hidden name=stage value=SUBMIT>\n";
-		echo "<input type=hidden name=user value=\"$PHP_AUTH_USER\">\n";
-		echo "<center><TABLE width=$section_width cellspacing=3>\n";
-
-		echo "<tr bgcolor=#$SSstd_row4_background><td align=right>"._QXZ("New Password").": </td><td align=left style=\"display:table-cell; vertical-align:middle;\" NOWRAP><input type=text id=reg_pass name=pass size=50 maxlength=100 onkeyup=\"return pwdChanged('reg_pass','reg_pass_img','pass_length','$SSrequire_password_length');\"> &nbsp; &nbsp; <font size=1>"._QXZ("Strength").":</font> <IMG id=reg_pass_img src='images/pixel.gif' style=\"vertical-align:middle;\" onLoad=\"return pwdChanged('reg_pass','reg_pass_img','pass_length','$SSrequire_password_length');\"> &nbsp; <font size=1> "._QXZ("Length").": <span id=pass_length name=pass_length>0</span></font></td></tr>\n";
-
-		echo "<tr bgcolor=#$SSstd_row4_background><td align=left colspan=2>"._QXZ("You are required to change your password before you can continue on to Administration. The longer the password is, the stronger it will be. Your password must be from 2 to 100 characters in length and cannot contain any characters that are not letters or numbers. Be sure that this password is something that you can remember, because as soon as you make this change you will be prompted to enter your new password to log back in to Administration")."</td></tr>\n";
-
-		echo "<tr bgcolor=#$SSstd_row4_background><td align=center colspan=2><input style='background-color:#$SSbutton_color' type=submit name=SUBMIT value='"._QXZ("SUBMIT")."'></td></tr>\n";
-		echo "</TABLE></center></form>\n";
+		echo _QXZ("ERROR: user mismatch")."\n";
+		exit;
 		}
 	}
 ##### END user force change password page #####
@@ -53342,6 +53903,7 @@ if ($ADD==99999701)
 		exit;
 		}
 
+	$user = $PHP_AUTH_USER;
 	$OBSCUREemail = $LOGemail;
 	$OBSCUREmobile_number = $LOGmobile_number;
 
@@ -53496,6 +54058,11 @@ if ($ADD==99999701)
 	$show_form=1;
 	if ( ($stage=='SUBMIT') or ($stage==_QXZ("SUBMIT")) )
 		{
+		if ($user != $PHP_AUTH_USER)
+			{
+			echo _QXZ("2FA ERROR: user mismatch").": $user|$PHP_AUTH_USER\n";
+			exit;
+			}
 		$auth_fail=0;
 		echo "<br><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=3>";
 		if (is_null($rank)) {$rank='';}
@@ -54118,7 +54685,6 @@ if ($ADD==999994)
 			{echo "<LI><a href=\"Vicidial_international_DNC_interface.php\"><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>"._QXZ("International DNC Loader")."</a></FONT></a>\n";}
 		echo "<LI><a href=\"vicidial_custom_reports_admin.php\"><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>"._QXZ("Custom Reports Admin Page")."</a></FONT></a>\n";
 		echo "<LI><a href=\"send_CID_call.php\"><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>"._QXZ("Send a Call With Custom CID Page")."</a></FONT>\n";
-		echo "<LI><a href=\"voice_lab.php\"><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>"._QXZ("Speech Voice Lab Page")."</a></FONT>\n";
 		echo "<LI><a href=\"../agc/phone_only.php\"><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>"._QXZ("Webphone Only Page")."</a></FONT>\n";
 		echo "<LI><a href=\"admin_NANPA_updater.php\"><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>"._QXZ("NANPA batch updater")."</a></FONT>\n";
 		echo "</UL>\n<BR>&nbsp;\n";
@@ -55402,68 +55968,71 @@ if ($ADD==999984)
 ######################
 if ($ADD==999983)
 	{
-	$partition_rows='';
-	# look for server_live_partitions entries for this server
-	$stmt="SELECT update_time,server_ip,partition_order,partition_path,partition_filesystem,use_pct,mb_used,mb_available FROM server_live_partitions where server_ip='$server_ip' order by update_time desc, partition_order;";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	if ($DB) {echo "$stmt\n";}
-	$parts_to_print = mysqli_num_rows($rslt);
-	$o=0;   $o_ct=1;
-	$row_color=0;
-	$temp_disk_usage='';
-	while ($parts_to_print > $o)
+	if (preg_match("/ALL REPORTS/",$LOGallowed_reports))
 		{
-		$rowx=mysqli_fetch_row($rslt);
-		$tot_mb = ($rowx[6] + $rowx[7]);
-		if ($tot_mb >= 1000)
+		$partition_rows='';
+		# look for server_live_partitions entries for this server
+		$stmt="SELECT update_time,server_ip,partition_order,partition_path,partition_filesystem,use_pct,mb_used,mb_available FROM server_live_partitions where server_ip='$server_ip' order by update_time desc, partition_order;";
+		$rslt=mysql_to_mysqli($stmt, $link);
+		if ($DB) {echo "$stmt\n";}
+		$parts_to_print = mysqli_num_rows($rslt);
+		$o=0;   $o_ct=1;
+		$row_color=0;
+		$temp_disk_usage='';
+		while ($parts_to_print > $o)
 			{
-			$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';
-			$fontcolor='color="#000000"';
-			} 
+			$rowx=mysqli_fetch_row($rslt);
+			$tot_mb = ($rowx[6] + $rowx[7]);
+			if ($tot_mb >= 1000)
+				{
+				$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';
+				$fontcolor='color="#000000"';
+				} 
+			else
+				{
+				$bgcolor='bgcolor="#E6E6E6"';
+				$fontcolor='color="#666666"';
+				}
+			$partition_rows .= "<tr $bgcolor>\n";
+			$partition_rows .= "<td align=center><font size=1 $fontcolor>$o_ct</font></td>\n";
+			$partition_rows .= "<td align=left><font size=2 $fontcolor>$rowx[3]</font></td>\n";
+			$partition_rows .= "<td align=left><font size=2 $fontcolor>$rowx[4]</font></td>\n";
+			$partition_rows .= "<td align=right><font size=2 $fontcolor>$rowx[5]%</font></td>\n";
+			$partition_rows .= "<td align=right><font size=2 $fontcolor>$tot_mb</font></td>\n";
+			$partition_rows .= "<td align=right><font size=2 $fontcolor>$rowx[6]</font></td>\n";
+			$partition_rows .= "<td align=right><font size=2 $fontcolor>$rowx[7]</font></td>\n";
+			$partition_rows .= "<td align=center><font size=1 $fontcolor>$rowx[0]</font></td>\n";
+			$partition_rows .= "</tr>\n";
+			$o++;   $o_ct++;
+			}
+
+		if ($o > 0)
+			{
+			echo "<CENTER><BR><FONT FACE=\"ARIAL,HELVETICA\" SIZE=3><B>"._QXZ("This server's %1s partitions are",0,'',$o).":</B></FONT><BR></CENTER>\n";
+			}
 		else
 			{
-			$bgcolor='bgcolor="#E6E6E6"';
-			$fontcolor='color="#666666"';
+			echo "<CENTER><BR><BR><FONT FACE=\"ARIAL,HELVETICA\" SIZE=2>"._QXZ("This server has no partition details currently")."</FONT><BR><BR></CENTER>\n";
 			}
-		$partition_rows .= "<tr $bgcolor>\n";
-		$partition_rows .= "<td align=center><font size=1 $fontcolor>$o_ct</font></td>\n";
-		$partition_rows .= "<td align=left><font size=2 $fontcolor>$rowx[3]</font></td>\n";
-		$partition_rows .= "<td align=left><font size=2 $fontcolor>$rowx[4]</font></td>\n";
-		$partition_rows .= "<td align=right><font size=2 $fontcolor>$rowx[5]%</font></td>\n";
-		$partition_rows .= "<td align=right><font size=2 $fontcolor>$tot_mb</font></td>\n";
-		$partition_rows .= "<td align=right><font size=2 $fontcolor>$rowx[6]</font></td>\n";
-		$partition_rows .= "<td align=right><font size=2 $fontcolor>$rowx[7]</font></td>\n";
-		$partition_rows .= "<td align=center><font size=1 $fontcolor>$rowx[0]</font></td>\n";
-		$partition_rows .= "</tr>\n";
-		$o++;   $o_ct++;
-		}
 
-	if ($o > 0)
-		{
-		echo "<CENTER><BR><FONT FACE=\"ARIAL,HELVETICA\" SIZE=3><B>"._QXZ("This server's %1s partitions are",0,'',$o).":</B></FONT><BR></CENTER>\n";
-		}
-	else
-		{
-		echo "<CENTER><BR><BR><FONT FACE=\"ARIAL,HELVETICA\" SIZE=2>"._QXZ("This server has no partition details currently")."</FONT><BR><BR></CENTER>\n";
-		}
+		echo "<TABLE><TR><TD>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
 
-	echo "<TABLE><TR><TD>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	echo "<br>"._QXZ("SERVER DRIVE PARTITIONS FOR SERVER").": <a href=\"$PHP_SELF?ADD=311111111111&server_id=$server_id\">$server_id - $server_ip</a>\n";
-	echo "<center><TABLE width=$section_width cellspacing=3>\n";
-	echo "<tr bgcolor=#$SSstd_row3_background>\n";
-	echo "<td align=center><B> # </B></td>\n";
-	echo "<td align=center><B>"._QXZ("Path")."</B></td>\n";
-	echo "<td align=center><B>"._QXZ("Filesystem")."</B></td>\n";
-	echo "<td align=center><B>"._QXZ("Use %")."</B></td>\n";
-	echo "<td align=center><B>"._QXZ("Total Size(MB)")."</B></td>\n";
-	echo "<td align=center><B>"._QXZ("Used (MB)")."</B></td>\n";
-	echo "<td align=center><B>"._QXZ("Available (MB)")."</B></td>\n";
-	echo "<td align=center><B><font size=1>"._QXZ("Update Time")."</font></B></td>\n";
-	echo "</tr>\n";
-	echo "$partition_rows";
-	echo "</TABLE></center></form>\n";
+		echo "<br>"._QXZ("SERVER DRIVE PARTITIONS FOR SERVER").": <a href=\"$PHP_SELF?ADD=311111111111&server_id=$server_id\">$server_id - $server_ip</a>\n";
+		echo "<center><TABLE width=$section_width cellspacing=3>\n";
+		echo "<tr bgcolor=#$SSstd_row3_background>\n";
+		echo "<td align=center><B> # </B></td>\n";
+		echo "<td align=center><B>"._QXZ("Path")."</B></td>\n";
+		echo "<td align=center><B>"._QXZ("Filesystem")."</B></td>\n";
+		echo "<td align=center><B>"._QXZ("Use %")."</B></td>\n";
+		echo "<td align=center><B>"._QXZ("Total Size(MB)")."</B></td>\n";
+		echo "<td align=center><B>"._QXZ("Used (MB)")."</B></td>\n";
+		echo "<td align=center><B>"._QXZ("Available (MB)")."</B></td>\n";
+		echo "<td align=center><B><font size=1>"._QXZ("Update Time")."</font></B></td>\n";
+		echo "</tr>\n";
+		echo "$partition_rows";
+		echo "</TABLE></center></form>\n";
+		}
 	}
 ##### END SERVER DRIVE PARTITIONS display page #####
 
@@ -55473,265 +56042,268 @@ if ($ADD==999983)
 ######################
 if ($ADD==999982)
 	{
-	$servers=array();
-	$process_ct=array();
-	$last_time=array();
-	$last_process=array();
-	$last_action=array();
-	$last_stage=array();
-	$last_length=array();
-	$server_id=array();
-	$system_uptime=array();
-	$serverSQL='';
-	$serverURL='';
-	$backlink='';
-	$SERVERbacklink='';
-	if (strlen($query_date) < 4) {$query_date = 'today';}
-	$one_day_ago=date("Y-m-d", time()-(1*86400));
-	$two_days_ago=date("Y-m-d", time()-(2*86400));
-	$three_days_ago=date("Y-m-d", time()-(3*86400));
-	$four_days_ago=date("Y-m-d", time()-(4*86400));
-	$five_days_ago=date("Y-m-d", time()-(5*86400));
-	$six_days_ago=date("Y-m-d", time()-(6*86400));
-	if (strlen($server_ip) > 6)
+	if (preg_match("/ALL REPORTS/",$LOGallowed_reports))
 		{
-		$serverSQL = "and server_ip='$server_ip'";
-		$serverURL = "&server_ip=$server_ip";
-		$backlink = ""._QXZ(" FOR THIS SERVER").": $server_ip - <a href=\"$PHP_SELF?ADD=999982\">back</a>";
-		$SERVERbacklink = " - <a href=\"$PHP_SELF?ADD=999982$serverURL&query_date=$query_date\">back</a>";
-		}
-
-	$query_dateSQL = "up_time >= TIMESTAMP(CURDATE())";
-	if ($query_date == 'today') {$header_day = 'TODAY';}
-	if ($query_date == 'yesterday') {$header_day = 'YESTERDAY';   $query_dateSQL = "up_time >= \"$one_day_ago 00:00:00\" and up_time <= \"$one_day_ago 23:59:59\"";}
-	if ($query_date == $two_days_ago) {$header_day = $two_days_ago;   $query_dateSQL = "up_time >= \"$two_days_ago 00:00:00\" and up_time <= \"$two_days_ago 23:59:59\"";}
-	if ($query_date == $three_days_ago) {$header_day = $three_days_ago;   $query_dateSQL = "up_time >= \"$three_days_ago 00:00:00\" and up_time <= \"$three_days_ago 23:59:59\"";}
-	if ($query_date == $four_days_ago) {$header_day = $four_days_ago;   $query_dateSQL = "up_time >= \"$four_days_ago 00:00:00\" and up_time <= \"$four_days_ago 23:59:59\"";}
-	if ($query_date == $five_days_ago) {$header_day = $five_days_ago;   $query_dateSQL = "up_time >= \"$five_days_ago 00:00:00\" and up_time <= \"$five_days_ago 23:59:59\"";}
-	if ($query_date == $six_days_ago) {$header_day = $six_days_ago;   $query_dateSQL = "up_time >= \"$six_days_ago 00:00:00\" and up_time <= \"$six_days_ago 23:59:59\"";}
-
-	$internal_rows='';
-	$stmt="SELECT count(*),server_ip from vicidial_internal_log WHERE $query_dateSQL $serverSQL group by server_ip order by server_ip;";
-	$rslt=mysql_to_mysqli($stmt, $link);
-	$intlogs_to_print = mysqli_num_rows($rslt);
-	if ($DB > 0) {echo "DEBUG: $intlogs_to_print|$stmt|\n";}
-	$o=0;
-	while ($intlogs_to_print > $o) 
-		{
-		$rowx=mysqli_fetch_row($rslt);
-		$process_ct[$o] =	$rowx[0];
-		$servers[$o] =		$rowx[1];
-		$o++;
-		}
-	$row_color=0;
-	$o=0;   $o_ct=1;
-	while ($intlogs_to_print > $o) 
-		{
-		$stmt="SELECT up_time,process,action,stage,(UNIX_TIMESTAMP(up_time)-UNIX_TIMESTAMP(db_time)) from vicidial_internal_log WHERE $query_dateSQL and server_ip='$servers[$o]' order by up_time desc limit 1;";
-		$rslt=mysql_to_mysqli($stmt, $link);
-		$details_to_print = mysqli_num_rows($rslt);
-		if ($details_to_print > 0) 
+		$servers=array();
+		$process_ct=array();
+		$last_time=array();
+		$last_process=array();
+		$last_action=array();
+		$last_stage=array();
+		$last_length=array();
+		$server_id=array();
+		$system_uptime=array();
+		$serverSQL='';
+		$serverURL='';
+		$backlink='';
+		$SERVERbacklink='';
+		if (strlen($query_date) < 4) {$query_date = 'today';}
+		$one_day_ago=date("Y-m-d", time()-(1*86400));
+		$two_days_ago=date("Y-m-d", time()-(2*86400));
+		$three_days_ago=date("Y-m-d", time()-(3*86400));
+		$four_days_ago=date("Y-m-d", time()-(4*86400));
+		$five_days_ago=date("Y-m-d", time()-(5*86400));
+		$six_days_ago=date("Y-m-d", time()-(6*86400));
+		if (strlen($server_ip) > 6)
 			{
-			$rowy=mysqli_fetch_row($rslt);
-			$last_time[$o] =	$rowy[0];
-			$last_process[$o] = $rowy[1];
-			$last_action[$o] =	$rowy[2];
-			$last_stage[$o] =	$rowy[3];
-			$last_length[$o] =	$rowy[4];
-			if ($last_length[$o] > 0) {$last_length[$o] = gmdate("H:i:s", $last_length[$o]);}
+			$serverSQL = "and server_ip='$server_ip'";
+			$serverURL = "&server_ip=$server_ip";
+			$backlink = ""._QXZ(" FOR THIS SERVER").": $server_ip - <a href=\"$PHP_SELF?ADD=999982\">back</a>";
+			$SERVERbacklink = " - <a href=\"$PHP_SELF?ADD=999982$serverURL&query_date=$query_date\">back</a>";
 			}
-		$stmt="SELECT server_id,system_uptime from servers WHERE server_ip='$servers[$o]' limit 1;";
+
+		$query_dateSQL = "up_time >= TIMESTAMP(CURDATE())";
+		if ($query_date == 'today') {$header_day = 'TODAY';}
+		if ($query_date == 'yesterday') {$header_day = 'YESTERDAY';   $query_dateSQL = "up_time >= \"$one_day_ago 00:00:00\" and up_time <= \"$one_day_ago 23:59:59\"";}
+		if ($query_date == $two_days_ago) {$header_day = $two_days_ago;   $query_dateSQL = "up_time >= \"$two_days_ago 00:00:00\" and up_time <= \"$two_days_ago 23:59:59\"";}
+		if ($query_date == $three_days_ago) {$header_day = $three_days_ago;   $query_dateSQL = "up_time >= \"$three_days_ago 00:00:00\" and up_time <= \"$three_days_ago 23:59:59\"";}
+		if ($query_date == $four_days_ago) {$header_day = $four_days_ago;   $query_dateSQL = "up_time >= \"$four_days_ago 00:00:00\" and up_time <= \"$four_days_ago 23:59:59\"";}
+		if ($query_date == $five_days_ago) {$header_day = $five_days_ago;   $query_dateSQL = "up_time >= \"$five_days_ago 00:00:00\" and up_time <= \"$five_days_ago 23:59:59\"";}
+		if ($query_date == $six_days_ago) {$header_day = $six_days_ago;   $query_dateSQL = "up_time >= \"$six_days_ago 00:00:00\" and up_time <= \"$six_days_ago 23:59:59\"";}
+
+		$internal_rows='';
+		$stmt="SELECT count(*),server_ip from vicidial_internal_log WHERE $query_dateSQL $serverSQL group by server_ip order by server_ip;";
 		$rslt=mysql_to_mysqli($stmt, $link);
-		$details_to_print = mysqli_num_rows($rslt);
-		if ($details_to_print > 0) 
-			{
-			$rowy=mysqli_fetch_row($rslt);
-			$server_id[$o] =		$rowy[0];
-			$system_uptime[$o] =	$rowy[1];
-			}
-		if (preg_match('/1$|3$|5$|7$|9$/i', $row_color))
-			{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
-		else
-			{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
-		$intlog_rows .= "<tr $bgcolor>\n";
-		$intlog_rows .= "<td align=center><font size=1>$o_ct</font></td>\n";
-		$intlog_rows .= "<td align=left><font size=2> &nbsp; <a href=\"$PHP_SELF?ADD=999982&server_ip=$servers[$o]&query_date=$query_date\"><font color=black>$servers[$o]</font></a> - $server_id[$o]</font></td>\n";
-		$intlog_rows .= "<td align=right><font size=2> &nbsp; $system_uptime[$o]</font></td>\n";
-		$intlog_rows .= "<td align=left><font size=2> &nbsp; $process_ct[$o]</font></td>\n";
-		$intlog_rows .= "<td align=left><font size=2> &nbsp; $last_process[$o]</font></td>\n";
-		$intlog_rows .= "<td align=center><font size=2>$last_time[$o]</font></td>\n";
-		$intlog_rows .= "<td align=right><font size=2>$last_length[$o] &nbsp; </font></td>\n";
-		$intlog_rows .= "<td align=center><font size=2>$last_action[$o]</font></td>\n";
-		$intlog_rows .= "<td align=left><font size=2> &nbsp; $last_stage[$o]</font></td>\n";
-		$intlog_rows .= "</tr>\n";
-		$o++;   $o_ct++;
-		}
-
-	if ($o < 1)
-		{
-		echo "<CENTER><BR><BR><FONT FACE=\"ARIAL,HELVETICA\" COLOR=RED SIZE=2>"._QXZ("There are no internal log entries on your system for this day")."</FONT><BR><BR></CENTER>\n";
-		}
-
-	echo "<TABLE><TR><TD>\n";
-	echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
-
-	echo "<br>"._QXZ("INTERNAL PROCESS LOG ENTRIES FOR ")."$header_day $backlink\n";
-	echo "<center><TABLE width=1050 cellspacing=3>\n";
-	echo "<tr bgcolor=#$SSstd_row3_background>\n";
-	echo "<td align=center><B> # </B></td>\n";
-	echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Server IP")."</B></td>\n";
-	echo "<td align=center><font size=2><B> &nbsp; "._QXZ("uptime")."</B></td>\n";
-	echo "<td align=left><font size=2><B> &nbsp; "._QXZ("L ct")."</B></td>\n";
-	echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Last Process")."</B></td>\n";
-	echo "<td align=center><font size=2><B>"._QXZ("Last Date-Time")."</B></td>\n";
-	echo "<td align=right><font size=2><B>"._QXZ("Last Length")."</B> &nbsp; </td>\n";
-	echo "<td align=center><font size=2><B>"._QXZ("Last Action")."</B></td>\n";
-	echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Last Notes")."</B></td>\n";
-	echo "</tr>\n";
-	echo "$intlog_rows";
-	echo "</TABLE>\n";
-
-	if (strlen($server_ip) > 6)
-		{
-		$sum_process_ct=array();
-		$sum_process=array();
-		$sum_last_time=array();
-		$sum_last_action=array();
-		$sum_last_stage=array();
-		$sum_last_length=array();
-		$proclog_rows='';
-		$stmt="SELECT count(*),process from vicidial_internal_log WHERE $query_dateSQL $serverSQL group by process order by process;";
-		$rslt=mysql_to_mysqli($stmt, $link);
-		$proclogs_to_print = mysqli_num_rows($rslt);
-		if ($DB > 0) {echo "DEBUG: $proclogs_to_print|$stmt|\n";}
+		$intlogs_to_print = mysqli_num_rows($rslt);
+		if ($DB > 0) {echo "DEBUG: $intlogs_to_print|$stmt|\n";}
 		$o=0;
-		while ($proclogs_to_print > $o) 
+		while ($intlogs_to_print > $o) 
 			{
 			$rowx=mysqli_fetch_row($rslt);
-			$sum_process_ct[$o] =	$rowx[0];
-			$sum_process[$o] =		$rowx[1];
+			$process_ct[$o] =	$rowx[0];
+			$servers[$o] =		$rowx[1];
 			$o++;
 			}
 		$row_color=0;
 		$o=0;   $o_ct=1;
-		while ($proclogs_to_print > $o) 
+		while ($intlogs_to_print > $o) 
 			{
-			$stmt="SELECT up_time,action,stage,(UNIX_TIMESTAMP(up_time)-UNIX_TIMESTAMP(db_time)) from vicidial_internal_log WHERE $query_dateSQL and process='$sum_process[$o]' $serverSQL order by up_time desc limit 1;";
+			$stmt="SELECT up_time,process,action,stage,(UNIX_TIMESTAMP(up_time)-UNIX_TIMESTAMP(db_time)) from vicidial_internal_log WHERE $query_dateSQL and server_ip='$servers[$o]' order by up_time desc limit 1;";
 			$rslt=mysql_to_mysqli($stmt, $link);
 			$details_to_print = mysqli_num_rows($rslt);
 			if ($details_to_print > 0) 
 				{
 				$rowy=mysqli_fetch_row($rslt);
-				$sum_last_time[$o] =	$rowy[0];
-				$sum_last_action[$o] =	$rowy[1];
-				$sum_last_stage[$o] =	$rowy[2];
-				$sum_last_length[$o] =	$rowy[3];
-				if ($sum_last_length[$o] > 0) {$sum_last_length[$o] = gmdate("H:i:s", $sum_last_length[$o]);}
+				$last_time[$o] =	$rowy[0];
+				$last_process[$o] = $rowy[1];
+				$last_action[$o] =	$rowy[2];
+				$last_stage[$o] =	$rowy[3];
+				$last_length[$o] =	$rowy[4];
+				if ($last_length[$o] > 0) {$last_length[$o] = gmdate("H:i:s", $last_length[$o]);}
+				}
+			$stmt="SELECT server_id,system_uptime from servers WHERE server_ip='$servers[$o]' limit 1;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$details_to_print = mysqli_num_rows($rslt);
+			if ($details_to_print > 0) 
+				{
+				$rowy=mysqli_fetch_row($rslt);
+				$server_id[$o] =		$rowy[0];
+				$system_uptime[$o] =	$rowy[1];
 				}
 			if (preg_match('/1$|3$|5$|7$|9$/i', $row_color))
 				{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
 			else
 				{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
-			$proclog_rows .= "<tr $bgcolor>\n";
-			$proclog_rows .= "<td align=center><font size=1>$o_ct</font></td>\n";
-			$proclog_rows .= "<td align=left><font size=2> &nbsp; <a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$sum_process[$o]&query_date=$query_date\"><font color=black>$sum_process[$o]</font></a></font></td>\n";
-			$proclog_rows .= "<td align=left><font size=2> &nbsp; $sum_process_ct[$o]</font></td>\n";
-			$proclog_rows .= "<td align=center><font size=2>$sum_last_time[$o]</font></td>\n";
-			$proclog_rows .= "<td align=right><font size=2>$sum_last_length[$o] &nbsp; </font></td>\n";
-			$proclog_rows .= "<td align=left><font size=2> &nbsp; $sum_last_action[$o]</font></td>\n";
-			$proclog_rows .= "<td align=left><font size=2> &nbsp; $sum_last_stage[$o]</font></td>\n";
-			$proclog_rows .= "</tr>\n";
+			$intlog_rows .= "<tr $bgcolor>\n";
+			$intlog_rows .= "<td align=center><font size=1>$o_ct</font></td>\n";
+			$intlog_rows .= "<td align=left><font size=2> &nbsp; <a href=\"$PHP_SELF?ADD=999982&server_ip=$servers[$o]&query_date=$query_date\"><font color=black>$servers[$o]</font></a> - $server_id[$o]</font></td>\n";
+			$intlog_rows .= "<td align=right><font size=2> &nbsp; $system_uptime[$o]</font></td>\n";
+			$intlog_rows .= "<td align=left><font size=2> &nbsp; $process_ct[$o]</font></td>\n";
+			$intlog_rows .= "<td align=left><font size=2> &nbsp; $last_process[$o]</font></td>\n";
+			$intlog_rows .= "<td align=center><font size=2>$last_time[$o]</font></td>\n";
+			$intlog_rows .= "<td align=right><font size=2>$last_length[$o] &nbsp; </font></td>\n";
+			$intlog_rows .= "<td align=center><font size=2>$last_action[$o]</font></td>\n";
+			$intlog_rows .= "<td align=left><font size=2> &nbsp; $last_stage[$o]</font></td>\n";
+			$intlog_rows .= "</tr>\n";
 			$o++;   $o_ct++;
 			}
 
-		echo "<br>"._QXZ("SUMMARY PROCESS LOG ENTRIES FOR THIS SERVER").": $server_ip $SERVERbacklink\n";
+		if ($o < 1)
+			{
+			echo "<CENTER><BR><BR><FONT FACE=\"ARIAL,HELVETICA\" COLOR=RED SIZE=2>"._QXZ("There are no internal log entries on your system for this day")."</FONT><BR><BR></CENTER>\n";
+			}
+
+		echo "<TABLE><TR><TD>\n";
+		echo "<FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>";
+
+		echo "<br>"._QXZ("INTERNAL PROCESS LOG ENTRIES FOR ")."$header_day $backlink\n";
 		echo "<center><TABLE width=1050 cellspacing=3>\n";
 		echo "<tr bgcolor=#$SSstd_row3_background>\n";
 		echo "<td align=center><B> # </B></td>\n";
-		echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Process")."</B></td>\n";
-		echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Log ct")."</B></td>\n";
+		echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Server IP")."</B></td>\n";
+		echo "<td align=center><font size=2><B> &nbsp; "._QXZ("uptime")."</B></td>\n";
+		echo "<td align=left><font size=2><B> &nbsp; "._QXZ("L ct")."</B></td>\n";
+		echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Last Process")."</B></td>\n";
 		echo "<td align=center><font size=2><B>"._QXZ("Last Date-Time")."</B></td>\n";
 		echo "<td align=right><font size=2><B>"._QXZ("Last Length")."</B> &nbsp; </td>\n";
-		echo "<td align=left><font size=2> &nbsp; <B>"._QXZ("Last Action")."</B></td>\n";
-		echo "<td align=left><font size=2> &nbsp; <B>"._QXZ("Last Notes")."</B></td>\n";
+		echo "<td align=center><font size=2><B>"._QXZ("Last Action")."</B></td>\n";
+		echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Last Notes")."</B></td>\n";
 		echo "</tr>\n";
-		echo "$proclog_rows";
+		echo "$intlog_rows";
 		echo "</TABLE>\n";
 
-		if (strlen($stage) > 0)
+		if (strlen($server_ip) > 6)
 			{
-			$dt_time=array();
-			$dt_action=array();
-			$dt_stage=array();
-			$dt_length=array();
-			$dt_begin_time=array();
-			$dtlog_rows='';
-			$stmt="SELECT up_time,action,stage,(UNIX_TIMESTAMP(up_time)-UNIX_TIMESTAMP(db_time)),db_time from vicidial_internal_log WHERE $query_dateSQL and process='$stage' $serverSQL order by up_time desc limit 10000;";
+			$sum_process_ct=array();
+			$sum_process=array();
+			$sum_last_time=array();
+			$sum_last_action=array();
+			$sum_last_stage=array();
+			$sum_last_length=array();
+			$proclog_rows='';
+			$stmt="SELECT count(*),process from vicidial_internal_log WHERE $query_dateSQL $serverSQL group by process order by process;";
 			$rslt=mysql_to_mysqli($stmt, $link);
-			$dtlogs_to_print = mysqli_num_rows($rslt);
-			if ($DB > 0) {echo "DEBUG: $dtlogs_to_print|$stmt|\n";}
+			$proclogs_to_print = mysqli_num_rows($rslt);
+			if ($DB > 0) {echo "DEBUG: $proclogs_to_print|$stmt|\n";}
 			$o=0;
-			while ($dtlogs_to_print > $o) 
+			while ($proclogs_to_print > $o) 
 				{
-				$rowz=mysqli_fetch_row($rslt);
-				$dt_time[$o] =		$rowz[0];
-				$dt_action[$o] =	$rowz[1];
-				$dt_stage[$o] =		$rowz[2];
-				$dt_length[$o] =	$rowz[3];
-				if ($dt_length[$o] > 0) {$dt_length[$o] = gmdate("H:i:s", $dt_length[$o]);}
-				$dt_begin_time[$o] =	$rowz[4];
+				$rowx=mysqli_fetch_row($rslt);
+				$sum_process_ct[$o] =	$rowx[0];
+				$sum_process[$o] =		$rowx[1];
 				$o++;
 				}
 			$row_color=0;
 			$o=0;   $o_ct=1;
-			while ($dtlogs_to_print > $o) 
+			while ($proclogs_to_print > $o) 
 				{
+				$stmt="SELECT up_time,action,stage,(UNIX_TIMESTAMP(up_time)-UNIX_TIMESTAMP(db_time)) from vicidial_internal_log WHERE $query_dateSQL and process='$sum_process[$o]' $serverSQL order by up_time desc limit 1;";
+				$rslt=mysql_to_mysqli($stmt, $link);
+				$details_to_print = mysqli_num_rows($rslt);
+				if ($details_to_print > 0) 
+					{
+					$rowy=mysqli_fetch_row($rslt);
+					$sum_last_time[$o] =	$rowy[0];
+					$sum_last_action[$o] =	$rowy[1];
+					$sum_last_stage[$o] =	$rowy[2];
+					$sum_last_length[$o] =	$rowy[3];
+					if ($sum_last_length[$o] > 0) {$sum_last_length[$o] = gmdate("H:i:s", $sum_last_length[$o]);}
+					}
 				if (preg_match('/1$|3$|5$|7$|9$/i', $row_color))
 					{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
 				else
 					{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
-				$dtlog_rows .= "<tr $bgcolor>\n";
-				$dtlog_rows .= "<td align=center><font size=1>$o_ct</font></td>\n";
-				$dtlog_rows .= "<td align=left><font size=2> &nbsp; $dt_begin_time[$o] to $dt_time[$o]</font></td>\n";
-				$dtlog_rows .= "<td align=right><font size=2>$dt_length[$o] &nbsp; </font></td>\n";
-				$dtlog_rows .= "<td align=center><font size=2>$dt_action[$o]</font></td>\n";
-				$dtlog_rows .= "<td align=left><font size=2> &nbsp; $dt_stage[$o]</font></td>\n";
-				$dtlog_rows .= "</tr>\n";
+				$proclog_rows .= "<tr $bgcolor>\n";
+				$proclog_rows .= "<td align=center><font size=1>$o_ct</font></td>\n";
+				$proclog_rows .= "<td align=left><font size=2> &nbsp; <a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$sum_process[$o]&query_date=$query_date\"><font color=black>$sum_process[$o]</font></a></font></td>\n";
+				$proclog_rows .= "<td align=left><font size=2> &nbsp; $sum_process_ct[$o]</font></td>\n";
+				$proclog_rows .= "<td align=center><font size=2>$sum_last_time[$o]</font></td>\n";
+				$proclog_rows .= "<td align=right><font size=2>$sum_last_length[$o] &nbsp; </font></td>\n";
+				$proclog_rows .= "<td align=left><font size=2> &nbsp; $sum_last_action[$o]</font></td>\n";
+				$proclog_rows .= "<td align=left><font size=2> &nbsp; $sum_last_stage[$o]</font></td>\n";
+				$proclog_rows .= "</tr>\n";
 				$o++;   $o_ct++;
 				}
 
-			echo "<br>"._QXZ("DETAIL PROCESS LOG ENTRIES FOR THIS SERVER PROCESS").": $server_ip - $stage\n";
+			echo "<br>"._QXZ("SUMMARY PROCESS LOG ENTRIES FOR THIS SERVER").": $server_ip $SERVERbacklink\n";
 			echo "<center><TABLE width=1050 cellspacing=3>\n";
 			echo "<tr bgcolor=#$SSstd_row3_background>\n";
 			echo "<td align=center><B> # </B></td>\n";
-			echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Date Time")."</B></td>\n";
-			echo "<td align=right><font size=2><B>"._QXZ("Length")."</B> &nbsp; </td>\n";
-			echo "<td align=center><font size=2><B>"._QXZ("Action")."</B></td>\n";
-			echo "<td align=center><font size=2><B>"._QXZ("Notes")."</B></td>\n";
+			echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Process")."</B></td>\n";
+			echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Log ct")."</B></td>\n";
+			echo "<td align=center><font size=2><B>"._QXZ("Last Date-Time")."</B></td>\n";
+			echo "<td align=right><font size=2><B>"._QXZ("Last Length")."</B> &nbsp; </td>\n";
+			echo "<td align=left><font size=2> &nbsp; <B>"._QXZ("Last Action")."</B></td>\n";
+			echo "<td align=left><font size=2> &nbsp; <B>"._QXZ("Last Notes")."</B></td>\n";
 			echo "</tr>\n";
-			echo "$dtlog_rows";
+			echo "$proclog_rows";
 			echo "</TABLE>\n";
+
+			if (strlen($stage) > 0)
+				{
+				$dt_time=array();
+				$dt_action=array();
+				$dt_stage=array();
+				$dt_length=array();
+				$dt_begin_time=array();
+				$dtlog_rows='';
+				$stmt="SELECT up_time,action,stage,(UNIX_TIMESTAMP(up_time)-UNIX_TIMESTAMP(db_time)),db_time from vicidial_internal_log WHERE $query_dateSQL and process='$stage' $serverSQL order by up_time desc limit 10000;";
+				$rslt=mysql_to_mysqli($stmt, $link);
+				$dtlogs_to_print = mysqli_num_rows($rslt);
+				if ($DB > 0) {echo "DEBUG: $dtlogs_to_print|$stmt|\n";}
+				$o=0;
+				while ($dtlogs_to_print > $o) 
+					{
+					$rowz=mysqli_fetch_row($rslt);
+					$dt_time[$o] =		$rowz[0];
+					$dt_action[$o] =	$rowz[1];
+					$dt_stage[$o] =		$rowz[2];
+					$dt_length[$o] =	$rowz[3];
+					if ($dt_length[$o] > 0) {$dt_length[$o] = gmdate("H:i:s", $dt_length[$o]);}
+					$dt_begin_time[$o] =	$rowz[4];
+					$o++;
+					}
+				$row_color=0;
+				$o=0;   $o_ct=1;
+				while ($dtlogs_to_print > $o) 
+					{
+					if (preg_match('/1$|3$|5$|7$|9$/i', $row_color))
+						{$bgcolor='bgcolor="#'. $SSstd_row2_background .'"';} 
+					else
+						{$bgcolor='bgcolor="#'. $SSstd_row1_background .'"';}
+					$dtlog_rows .= "<tr $bgcolor>\n";
+					$dtlog_rows .= "<td align=center><font size=1>$o_ct</font></td>\n";
+					$dtlog_rows .= "<td align=left><font size=2> &nbsp; $dt_begin_time[$o] to $dt_time[$o]</font></td>\n";
+					$dtlog_rows .= "<td align=right><font size=2>$dt_length[$o] &nbsp; </font></td>\n";
+					$dtlog_rows .= "<td align=center><font size=2>$dt_action[$o]</font></td>\n";
+					$dtlog_rows .= "<td align=left><font size=2> &nbsp; $dt_stage[$o]</font></td>\n";
+					$dtlog_rows .= "</tr>\n";
+					$o++;   $o_ct++;
+					}
+
+				echo "<br>"._QXZ("DETAIL PROCESS LOG ENTRIES FOR THIS SERVER PROCESS").": $server_ip - $stage\n";
+				echo "<center><TABLE width=1050 cellspacing=3>\n";
+				echo "<tr bgcolor=#$SSstd_row3_background>\n";
+				echo "<td align=center><B> # </B></td>\n";
+				echo "<td align=left><font size=2><B> &nbsp; "._QXZ("Date Time")."</B></td>\n";
+				echo "<td align=right><font size=2><B>"._QXZ("Length")."</B> &nbsp; </td>\n";
+				echo "<td align=center><font size=2><B>"._QXZ("Action")."</B></td>\n";
+				echo "<td align=center><font size=2><B>"._QXZ("Notes")."</B></td>\n";
+				echo "</tr>\n";
+				echo "$dtlog_rows";
+				echo "</TABLE>\n";
+				}
 			}
+
+		# alternate-day display options
+		if ($query_date == 'today') {$today_link = 'TODAY | ';  $header_day = 'TODAY';}
+		else {$today_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=today\"><font size=2 color=black>TODAY</a> | ";}
+		if ($query_date == 'yesterday') {$yesterday_link = 'YESTERDAY | ';  $header_day = 'YESTERDAY';}
+		else {$yesterday_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=yesterday\"><font size=2 color=black>YESTERDAY</a> | ";}
+		if ($query_date == $two_days_ago) {$two_days_link = "$two_days_ago | ";  $header_day = $two_days_ago;}
+		else {$two_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$two_days_ago\"><font size=2 color=black>$two_days_ago</a> | ";}
+		if ($query_date == $three_days_ago) {$three_days_link = "$three_days_ago | ";  $header_day = $three_days_ago;}
+		else {$three_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$three_days_ago\"><font size=2 color=black>$three_days_ago</a> | ";}
+		if ($query_date == $four_days_ago) {$four_days_link = "$four_days_ago | ";  $header_day = $four_days_ago;}
+		else {$four_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$four_days_ago\"><font size=2 color=black>$four_days_ago</a> | ";}
+		if ($query_date == $five_days_ago) {$five_days_link = "$five_days_ago | ";  $header_day = $five_days_ago;}
+		else {$five_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$five_days_ago\"><font size=2 color=black>$five_days_ago</a> | ";}
+		if ($query_date == $six_days_ago) {$six_days_link = "$six_days_ago";  $header_day = $six_days_ago;}
+		else {$six_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$six_days_ago\"><font size=2 color=black>$six_days_ago</a>";}
+
+		echo "<BR>$today_link$yesterday_link$two_days_link$three_days_link$four_days_link$five_days_link$six_days_link\n";
+		echo "</center>\n";
 		}
-
-	# alternate-day display options
-	if ($query_date == 'today') {$today_link = 'TODAY | ';  $header_day = 'TODAY';}
-	else {$today_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=today\"><font size=2 color=black>TODAY</a> | ";}
-	if ($query_date == 'yesterday') {$yesterday_link = 'YESTERDAY | ';  $header_day = 'YESTERDAY';}
-	else {$yesterday_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=yesterday\"><font size=2 color=black>YESTERDAY</a> | ";}
-	if ($query_date == $two_days_ago) {$two_days_link = "$two_days_ago | ";  $header_day = $two_days_ago;}
-	else {$two_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$two_days_ago\"><font size=2 color=black>$two_days_ago</a> | ";}
-	if ($query_date == $three_days_ago) {$three_days_link = "$three_days_ago | ";  $header_day = $three_days_ago;}
-	else {$three_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$three_days_ago\"><font size=2 color=black>$three_days_ago</a> | ";}
-	if ($query_date == $four_days_ago) {$four_days_link = "$four_days_ago | ";  $header_day = $four_days_ago;}
-	else {$four_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$four_days_ago\"><font size=2 color=black>$four_days_ago</a> | ";}
-	if ($query_date == $five_days_ago) {$five_days_link = "$five_days_ago | ";  $header_day = $five_days_ago;}
-	else {$five_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$five_days_ago\"><font size=2 color=black>$five_days_ago</a> | ";}
-	if ($query_date == $six_days_ago) {$six_days_link = "$six_days_ago";  $header_day = $six_days_ago;}
-	else {$six_days_link = "<a href=\"$PHP_SELF?ADD=999982$serverURL&stage=$stage&query_date=$six_days_ago\"><font size=2 color=black>$six_days_ago</a>";}
-
-	echo "<BR>$today_link$yesterday_link$two_days_link$three_days_link$four_days_link$five_days_link$six_days_link\n";
-	echo "</center>\n";
 	}
 ##### END INTERNAL PROCESS LOG display page #####
 
