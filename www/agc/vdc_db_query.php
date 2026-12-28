@@ -574,10 +574,11 @@
 # 261217-0945 - Updated variable filtering
 # 261217-1028 - Added active user-lead check for updateDISPO and updateLEAD actions
 # 261226-0134 - Input variable filtering
+# 261228-0857 - Permissions fix
 #
 
-$version = '2.14-467';
-$build = '261226-0134';
+$version = '2.14-468';
+$build = '261228-0857';
 $php_script = 'vdc_db_query.php';
 $mel=1;					# Mysql Error Log enabled = 1
 $mysql_log_count=10001;
@@ -21895,6 +21896,93 @@ if ($ACTION == 'LEADINFOview')
 		}
 	if (strlen($lead_id) > 0)
 		{
+		$display_lead_info=0;
+		$LOGallowed_campaignsSQL='';
+		$allowed_listsSQL='';
+		$stmt="SELECT user_group from vicidial_users where user='$user';";
+		$rslt=mysql_to_mysqli($stmt, $link);
+			if ($mel > 0) {mysql_error_logging($NOW_TIME,$link,$mel,$stmt,'00XXX',$user,$server_ip,$session_name,$one_mysql_log);}
+		$cl_user_ct = mysqli_num_rows($rslt);
+		if ($cl_user_ct > 0)
+			{
+			$row=mysqli_fetch_row($rslt);
+			$VU_user_group =	$row[0];
+			}
+		$stmt="SELECT allowed_campaigns from vicidial_user_groups where user_group='$VU_user_group';";
+		$rslt=mysql_to_mysqli($stmt, $link);
+			if ($mel > 0) {mysql_error_logging($NOW_TIME,$link,$mel,$stmt,'00XXX',$user,$server_ip,$session_name,$one_mysql_log);}
+		$row=mysqli_fetch_row($rslt);
+		$allowed_campaigns =		$row[0];
+		if (!preg_match("/ALL-CAMPAIGNS/i",$row[0]))
+			{
+			$LOGallowed_campaignsSQL = preg_replace('/\s-/i','',$row[0]);
+			$LOGallowed_campaignsSQL = preg_replace('/\s/i',"','",$LOGallowed_campaignsSQL);
+			$LOGallowed_campaignsSQL = "and campaign_id IN('$LOGallowed_campaignsSQL')";
+			}
+		$stmt="SELECT list_id from vicidial_lists where list_id is not null $LOGallowed_campaignsSQL order by list_id;";
+		if ($DB>0) {echo "|$stmt|\n";}
+		$rslt=mysql_to_mysqli($stmt, $link);
+			if ($mel > 0) {mysql_error_logging($NOW_TIME,$link,$mel,$stmt,'00XXX',$user,$server_ip,$session_name,$one_mysql_log);}
+		$lists_to_print = mysqli_num_rows($rslt);
+		$i=0;
+		while ($i < $lists_to_print)
+			{
+			$row=mysqli_fetch_row($rslt);
+			$allowed_listsSQL .=	"'$row[0]',";
+			$i++;
+			}
+		$allowed_listsSQL = preg_replace("/,$/",'',$allowed_listsSQL);
+		if (strlen($allowed_listsSQL) > 3)
+			{$allowed_listsSQL = "and list_id IN($allowed_listsSQL)";}
+
+		if (preg_match("/ALL-CAMPAIGNS/i",$allowed_campaigns))
+			{$display_lead_info=1;}
+		else
+			{
+			$stmt="SELECT count(*) from vicidial_list where lead_id='$lead_id' $allowed_listsSQL;";
+			$rslt=mysql_to_mysqli($stmt, $link);
+			$row=mysqli_fetch_row($rslt);
+			$display_lead_info = ($display_lead_info + $row[0]);
+
+			if ($display_lead_info < 1)
+				{
+				$stmt="SELECT count(*) from vicidial_live_agents where user='$user' and lead_id='$lead_id';";
+				$rslt=mysql_to_mysqli($stmt, $link);
+					if ($mel > 0) {mysql_error_logging($NOW_TIME,$link,$mel,$stmt,'00XXX',$user,$server_ip,$session_name,$one_mysql_log);}
+				$row=mysqli_fetch_row($rslt);
+				$display_lead_info = ($display_lead_info + $row[0]);
+				}
+			if ($display_lead_info < 1)
+				{
+				$stmt="SELECT count(*) from vicidial_callbacks where user='$user' and lead_id='$lead_id';";
+				$rslt=mysql_to_mysqli($stmt, $link);
+					if ($mel > 0) {mysql_error_logging($NOW_TIME,$link,$mel,$stmt,'00XXX',$user,$server_ip,$session_name,$one_mysql_log);}
+				$row=mysqli_fetch_row($rslt);
+				$display_lead_info = ($display_lead_info + $row[0]);
+				}
+			if ($display_lead_info < 1)
+				{
+				$stmt="SELECT count(*) from vicidial_callbacks_archive where user='$user' and lead_id='$lead_id';";
+				$rslt=mysql_to_mysqli($stmt, $link);
+					if ($mel > 0) {mysql_error_logging($NOW_TIME,$link,$mel,$stmt,'00XXX',$user,$server_ip,$session_name,$one_mysql_log);}
+				$row=mysqli_fetch_row($rslt);
+				$display_lead_info = ($display_lead_info + $row[0]);
+				}
+			if ($display_lead_info < 1)
+				{
+				$stmt="SELECT count(*) from vicidial_agent_log where user='$user' and lead_id='$lead_id';";
+				$rslt=mysql_to_mysqli($stmt, $link);
+					if ($mel > 0) {mysql_error_logging($NOW_TIME,$link,$mel,$stmt,'00XXX',$user,$server_ip,$session_name,$one_mysql_log);}
+				$row=mysqli_fetch_row($rslt);
+				$display_lead_info = ($display_lead_info + $row[0]);
+				}
+			}
+		if ($display_lead_info < 1)
+			{
+			echo "ERROR: "._QXZ("lead info not available");
+			exit;
+			}
+
 		$hide_dial_links=0;
 		echo "<CENTER>\n";
 
