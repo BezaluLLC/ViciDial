@@ -1,19 +1,20 @@
 <?php
 # hci_screen.php
 # 
-# Copyright (C) 2024  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # This script is designed to allow agents to work with the hopper_hold_inserts features and allow leads in the hopper to be changed from RHOLD to READY status so they can be called.
 #
 # changes:
 # 231119-1508 - First build
 # 240225-1000 - Added AUTONEXT hopper_hold_inserts campaign option
+# 261228-1948 - Variable filtering
 #
 
 $startMS = microtime();
 
-$hci_version = '2.14-2h';
-$build = '240225-1000';
+$hci_version = '2.14-3h';
+$build = '261228-1948';
 $php_script='hci_screen.php';
 $zi=0;
 $default_batch_size=40;
@@ -71,6 +72,7 @@ if ($SSallow_web_debug < 1) {$DB=0;}
 ###########################################
 
 $phone_number = preg_replace('/[^0-9]/','',$phone_number);
+$lead_id = preg_replace('/[^0-9]/','',$lead_id);
 $batch_size = preg_replace('/[^0-9]/','',$batch_size);
 $stage = preg_replace('/[^-_0-9a-zA-Z]/','',$stage);
 
