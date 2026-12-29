@@ -575,10 +575,11 @@
 # 261217-1028 - Added active user-lead check for updateDISPO and updateLEAD actions
 # 261226-0134 - Input variable filtering
 # 261228-0857 - Permissions fix
+# 261228-2204 - Permissions fix
 #
 
-$version = '2.14-468';
-$build = '261228-0857';
+$version = '2.14-469';
+$build = '261228-2204';
 $php_script = 'vdc_db_query.php';
 $mel=1;					# Mysql Error Log enabled = 1
 $mysql_log_count=10001;
@@ -21932,8 +21933,10 @@ if ($ACTION == 'LEADINFOview')
 			$i++;
 			}
 		$allowed_listsSQL = preg_replace("/,$/",'',$allowed_listsSQL);
-		if (strlen($allowed_listsSQL) > 3)
+		if (strlen($allowed_listsSQL) >= 3)
 			{$allowed_listsSQL = "and list_id IN($allowed_listsSQL)";}
+		else
+			{$allowed_listsSQL = "and list_id='-1'";}
 
 		if (preg_match("/ALL-CAMPAIGNS/i",$allowed_campaigns))
 			{$display_lead_info=1;}

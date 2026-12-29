@@ -241,10 +241,11 @@
 # 261213-2337 - Input variable filter fix
 # 261214-2015 - Fix for blind_monitor target user permissions issue
 # 261227-1625 - Permissions fixes for recording_lookup function
+# 261228-2158 - Permissions fixes
 #
 
-$version = '2.14-216';
-$build = '261227-1625';
+$version = '2.14-217';
+$build = '261228-2158';
 $php_script='non_agent_api.php';
 $api_url_log = 0;
 $camp_lead_order_random=1;
@@ -1782,8 +1783,11 @@ if ( ( ($api_list_restrict > 0) and ( ($function == 'add_lead') or ($function ==
 			$i++;
 			}
 		$allowed_listsSQL = preg_replace("/,$/",'',$allowed_listsSQL);
-		if (strlen($allowed_listsSQL) > 3)
+		if (strlen($allowed_listsSQL) >= 3)
 			{$allowed_listsSQL = "and list_id IN($allowed_listsSQL)";}
+		else
+			{$allowed_listsSQL = "and list_id='-1'";}
+
 		if ($DB>0) {echo "Allowed lists:|$allowed_lists|$allowed_listsSQL|\n";}
 
 		if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGadmin_viewable_groups) > 3) )
@@ -3832,7 +3836,7 @@ if ($function == 'hopper_bulk_insert')
 				if ($n > 0)
 					{$allowed_listsSQL = "and list_id IN($allowed_lists)";}
 				else
-					{$allowed_listsSQL = "and list_id IN('9')";}
+					{$allowed_listsSQL = "and list_id IN('-1')";}
 				}
 
 			$lead_id_SQL = "lead_id IN($lead_ids)";
@@ -16073,8 +16077,10 @@ if ($function == 'lead_dearchive')
 						}
 					$allowed_listsSQL = preg_replace("/,$/",'',$allowed_listsSQL);
 					if ($DB>0) {echo "Allowed lists:|$allowed_lists|$allowed_listsSQL|\n";}
-					if (strlen($allowed_listsSQL) > 3)
+					if (strlen($allowed_listsSQL) >= 3)
 						{$allowed_listsSQL = "and list_id IN($allowed_listsSQL)";}
+					else
+						{$allowed_listsSQL = "and list_id='-1'";}
 					}
 
 				$stmt="SELECT list_id,entry_list_id from vicidial_list_archive $lead_search_SQL $allowed_listsSQL limit 1;";
@@ -20103,7 +20109,7 @@ if ($function == 'batch_update_lead')
 			if (!isset($allowed_listsSQL)) {$allowed_listsSQL='';} # if api_list_restrict is not set, this isn't either at this point.
 			if (strlen($lead_ids) > 0) # search for the lead_id
 				{
-				if (strlen($allowed_listsSQL) > 3)
+				if (strlen($allowed_listsSQL) >= 3)
 					{$allowed_listsSQL = "and list_id IN($allowed_listsSQL)";}
 				$stmt="SELECT lead_id from $vicidial_list_table where $lead_ids_SQL $allowed_listsSQL order by lead_id desc limit $records;";
 				if ($DB>0) {echo "DEBUG: Checking for lead_ids - $lead_ids |$stmt|\n";}
