@@ -45,6 +45,7 @@
 # 240801-1130 - Code updates for PHP8 compatibility
 # 240805-2103 - Added PHP_error_reporting_OVERRIDE options
 # 260521-1644 - Code updates for PHP8 compatibility, added ConvertToJSON function
+# 261228-2000 - Permissions fix
 #
 
 $PHP_error_reporting_OVERRIDE=0; $php_err_suppression_value=0;
@@ -286,14 +287,14 @@ function user_authorization($user,$pass,$user_option,$user_update,$api_call)
 						if ( ($user_option == 'REPORTS') and ($SSenable_auto_reports > 0) )
 							{
 							# If this is a REPORT, check for a triggered automated report, and if so, allow it to proceed
-							$stmt="SELECT count(*) from vicidial_pending_ar where user='$user' and status='TRIGGERED' and start_datetime > date_add(now(), interval 5 minute);";
+							$stmt="SELECT count(*) from vicidial_pending_ar where user='$user' and status='TRIGGERED' and start_datetime > date_add(now(), interval -5 minute);";
 							$rslt=mysql_to_mysqli($stmt, $link);
 							if ($DB) {echo "$stmt\n";}
 							$auth_check_to_print = mysqli_num_rows($rslt);
 							if ($auth_check_to_print > 0)
 								{
 								$row=mysqli_fetch_row($rslt);
-								if ($row[0] > 0);
+								if ($row[0] > 0)
 									{
 									$stmt="UPDATE vicidial_pending_ar SET status='AUTHORIZED',notes='$NOW_TIME $ip' WHERE user='$user' and status='TRIGGERED' and start_datetime > date_add(now(), interval 5 minute) order by start_datetime limit 1;";
 									$rslt=mysql_to_mysqli($stmt, $link);
