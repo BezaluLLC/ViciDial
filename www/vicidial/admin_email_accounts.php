@@ -26,10 +26,11 @@
 # 180502-2215 - Added new help display
 # 220222-0906 - Added allow_web_debug system setting
 # 261220-0112 - Permissions fixes
+# 261229-0142 - Permissions fixes
 #
 
-$admin_version = '2.14-20';
-$build = '261220-0112';
+$admin_version = '2.14-21';
+$build = '261229-0142';
 
 $sh="emails"; 
 
@@ -465,7 +466,7 @@ echo "$DB,$action,$ip,$user,$copy_option,$field_id,$list_id,$source_email_accoun
 
 if ($eact=="DELETE" && $confirm_deletion=="yes" && $email_account_id) 
 	{
-	$del_stmt="delete from vicidial_email_accounts where email_account_id='$email_account_id'";
+	$del_stmt="delete from vicidial_email_accounts where email_account_id='$email_account_id' $LOGadmin_viewable_groupsSQL;";
 	$del_rslt=mysql_to_mysqli($del_stmt, $link);
 	$message="ACCOUNT $email_account_id DELETED<BR/>";
 	$eact="";
@@ -518,7 +519,7 @@ if (($stage=="SUBMIT" || $stage=="UPDATE") && $email_account_id)
 			}
 		else
 			{
-			$upd_stmt="update vicidial_email_accounts set email_account_name='$email_account_name', email_account_description='$email_account_description', user_group='$user_group', protocol='$protocol', email_replyto_address='$email_replyto_address', email_account_server='$email_account_server', email_account_user='$email_account_user', email_account_pass='$email_account_pass', pop3_auth_mode='$pop3_auth_mode', active='$active', email_frequency_check_mins='$email_frequency_check_mins', group_id='$group_id', default_list_id='$default_list_id', email_account_type='$email_account_type', call_handle_method='$call_handle_method', agent_search_method='$agent_search_method', campaign_id='$campaign_id', list_id='$list_id' WHERE email_account_id='$email_account_id'";
+			$upd_stmt="update vicidial_email_accounts set email_account_name='$email_account_name', email_account_description='$email_account_description', user_group='$user_group', protocol='$protocol', email_replyto_address='$email_replyto_address', email_account_server='$email_account_server', email_account_user='$email_account_user', email_account_pass='$email_account_pass', pop3_auth_mode='$pop3_auth_mode', active='$active', email_frequency_check_mins='$email_frequency_check_mins', group_id='$group_id', default_list_id='$default_list_id', email_account_type='$email_account_type', call_handle_method='$call_handle_method', agent_search_method='$agent_search_method', campaign_id='$campaign_id', list_id='$list_id' WHERE email_account_id='$email_account_id' $LOGadmin_viewable_groupsSQL;";
 			$upd_rslt=mysql_to_mysqli($upd_stmt, $link);
 			if (mysqli_affected_rows($link)==0) 
 				{
@@ -543,7 +544,7 @@ if (($stage=="SUBMIT" || $stage=="UPDATE") && $email_account_id)
 	}
 else if ($stage=="COPY") 
 	{
-	$stmt="select * from vicidial_email_accounts where email_account_id='$source_email_account'";
+	$stmt="select * from vicidial_email_accounts where email_account_id='$source_email_account' $LOGadmin_viewable_groupsSQL;";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	if (mysqli_num_rows($rslt)>0) 
 		{
@@ -778,8 +779,14 @@ else if (($eact=="DELETE" || $eact=="UPDATE") && $email_account_id)
 	{
 	if ( ($LOGemails_modify==1) )
 		{
-		$stmt="SELECT * from vicidial_email_accounts where email_account_id='$email_account_id'";
+		$stmt="SELECT * from vicidial_email_accounts where email_account_id='$email_account_id' $LOGadmin_viewable_groupsSQL;";
 		$rslt=mysql_to_mysqli($stmt, $link);
+		$email_accounts_to_print = mysqli_num_rows($rslt);
+		if ($email_accounts_to_print < 1)
+			{
+			echo _QXZ("ERROR: email account not found").": $email_account_id\n";
+			exit;
+			}
 		$row=mysqli_fetch_array($rslt);
 
 		$email_account_id=$row["email_account_id"];
@@ -903,7 +910,7 @@ else if (($eact=="DELETE" || $eact=="UPDATE") && $email_account_id)
 			{$FDgroups_menu .= "<option value=\"---NONE---\">---"._QXZ("NONE")."---</option>\n";}
 
 		## Get unhandled count
-		$stmt="select count(*) From vicidial_email_list where status='NEW' and email_account_id='$email_account_id'";
+		$stmt="select count(*) From vicidial_email_list where status='NEW' and email_account_id='$email_account_id';";
 		$rslt=mysql_to_mysqli($stmt, $link);
 		$row=mysqli_fetch_row($rslt);
 		$unhandled_emails=$row[0];
@@ -1013,7 +1020,7 @@ else
 		$row=mysqli_fetch_array($rslt);
 
 		## Get unhandled count
-		$ct_stmt="select count(*) From vicidial_email_list where status='NEW' and email_account_id='$row[email_account_id]'";
+		$ct_stmt="select count(*) From vicidial_email_list where status='NEW' and email_account_id='$row[email_account_id]';";
 		$ct_rslt=mysql_to_mysqli($ct_stmt, $link);
 		$ct_row=mysqli_fetch_row($ct_rslt);
 		$unhandled_emails=$ct_row[0];
