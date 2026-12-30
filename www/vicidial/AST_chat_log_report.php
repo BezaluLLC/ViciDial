@@ -16,6 +16,7 @@
 # 191013-0857 - Fixes for PHP7
 # 220303-0909 - Added allow_web_debug system setting
 # 240801-1130 - Code updates for PHP8 compatibility
+# 261230-1200 - Code updates for security
 #
 
 $startMS = microtime();
@@ -166,7 +167,7 @@ if ($auth > 0)
 	$row=mysqli_fetch_row($rslt);
 	$admin_auth=$row[0];
 
-	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 6 and view_reports > 0;";
+	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 7 and view_reports > 0;";
 	if ($DB) {echo "|$stmt|\n";}
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$row=mysqli_fetch_row($rslt);
@@ -174,7 +175,7 @@ if ($auth > 0)
 
 	if ($reports_auth < 1)
 		{
-		$VDdisplayMESSAGE = _QXZ("You are not allowed to view reports");
+		$VDdisplayMESSAGE = _QXZ("You are not allowed to view admin reports");
 		Header ("Content-type: text/html; charset=utf-8");
 		echo "$VDdisplayMESSAGE: |$PHP_AUTH_USER|$auth_message|\n";
 		exit;
@@ -288,12 +289,16 @@ if ( (!preg_match("/$report_name/",$LOGallowed_reports)) and (!preg_match("/ALL 
 
 $LOGallowed_campaignsSQL='';
 $whereLOGallowed_campaignsSQL='';
-if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
+if ( (!preg_match('/\-ALL\-CAMPAIGNS\-/i', $LOGallowed_campaigns)) )
 	{
 	$rawLOGallowed_campaignsSQL = preg_replace("/ -/",'',$LOGallowed_campaigns);
 	$rawLOGallowed_campaignsSQL = preg_replace("/ /","','",$rawLOGallowed_campaignsSQL);
 	$LOGallowed_campaignsSQL = "and campaign_id IN('$rawLOGallowed_campaignsSQL')";
 	$whereLOGallowed_campaignsSQL = "where campaign_id IN('$rawLOGallowed_campaignsSQL')";
+	}
+else
+	{
+	$LOGallowed_campaigns="-ALL-CAMPAIGNS-";
 	}
 $regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
 
@@ -305,6 +310,7 @@ if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGa
 	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
 	$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
 	$whereLOGadmin_viewable_groupsSQL = "where user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	$andLOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
 	}
 
 $LOGadmin_viewable_call_timesSQL='';
@@ -318,6 +324,9 @@ if ( (!preg_match('/\-\-ALL\-\-/i', $LOGadmin_viewable_call_times)) and (strlen(
 	}
 
 
+# Trim group variable if "ALL" were selected
+$group_check=implode("", $group);
+if (preg_match('/\-\-ALL\-\-/i', $group_check)) {$group=array("--ALL--");}
 $i=0;
 $group_string='|';
 $group_ct = count($group);
@@ -348,14 +357,23 @@ while($i < $users_ct)
 	$i++;
 	}
 
-$i=0;
-$inbound_group_string='|';
-$inbound_group_ct = count($inbound_group);
-while($i < $users_ct)
+$inbound_group_check=implode("", $inbound_group);
+if (preg_match('/\-\-ALL\-\-/i', $inbound_group_check)) 
 	{
-	$inbound_group[$i] = preg_replace('/[^-_0-9\p{L}]/u', '', $inbound_group[$i]);
-	$inbound_group_string .= "$inbound_group[$i]|";
-	$i++;
+	$inbound_group_string="|--ALL--|";
+	}
+else 
+	{
+	$i=0;
+	$inbound_group_string='|';
+	$inbound_group_ct = count($inbound_group);
+	while($i < $inbound_group_ct)
+		{
+		$inbound_group[$i] = preg_replace('/[^-_0-9\p{L}]/u', '', $inbound_group[$i]);
+		$inbound_group_string .= "$inbound_group[$i]|";
+		$inbound_group_SQL .= "'$inbound_group[$i]',";
+		$i++;
+		}
 	}
 
 $stmt="select campaign_id from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
@@ -368,8 +386,6 @@ while ($i < $campaigns_to_print)
 	{
 	$row=mysqli_fetch_row($rslt);
 	$groups[$i] =$row[0];
-	#if (preg_match('/\-ALL/',$group_string) )
-	#	{$group[$i] = $groups[$i];}
 	$i++;
 	}
 
@@ -387,7 +403,7 @@ while ($i < $user_groups_to_print)
 	$i++;
 	}
 
-$stmt="select group_id from vicidial_inbound_groups $whereLOGadmin_viewable_groupsSQL where group_handling='CHAT' order by group_id;";
+$stmt="select group_id from vicidial_inbound_groups where group_handling='CHAT' $andLOGadmin_viewable_groupsSQL order by group_id;";
 $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {$HTML_text.="$stmt\n";}
 $inbound_groups_to_print = mysqli_num_rows($rslt);
@@ -407,6 +423,8 @@ $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {echo "$stmt\n";}
 $users_to_print = mysqli_num_rows($rslt);
 $i=0;
+$ALL_user_SQL="";
+$ALL_customer_user_SQL="";
 $user_list=array();
 $user_names=array();
 while ($i < $users_to_print)
@@ -414,35 +432,54 @@ while ($i < $users_to_print)
 	$row=mysqli_fetch_row($rslt);
 	$user_list[$i]=$row[0];
 	$user_names[$i]=$row[1];
-	if ($all_users) {$user_list[$i]=$row[0];}
+	$ALL_user_SQL .= " selected_agents like '%|".$row[0]."|%' or ";
+	$ALL_customer_user_SQL .= "'".$row[0]."',";
+	# if ($all_users) {$user_list[$i]=$row[0];}
 	$i++;
 	}
 
 
 $i=0;
+$user_SQL="";
+$customer_user_SQL="";
 $user_string='|';
 $user_ct = count($users);
 while($i < $user_ct)
 	{
 	$users[$i] = preg_replace('/[^-_0-9\p{L}]/u', '', $users[$i]);
 	$user_string .= "$users[$i]|";
-#	$user_SQL .= "'$users[$i]',";
 	$user_SQL .= " selected_agents like '%|".$users[$i]."|%' or ";
 	$customer_user_SQL .= "'".$users[$i]."',";
 	$userQS .= "&users[]=$users[$i]";
 	$i++;
 	}
+
 if ( (preg_match('/\-\-ALL\-\-/',$user_string) ) or ($user_ct < 1) )
-	{$user_SQL = ""; $customer_user_SQL = "";}
+	{
+	# This is changed because if someone accessing this doesn't have access to all users, you don't want to
+	# blank out the SQL because then they can see all users if they select that from the report options
+	$user_SQL = $ALL_user_SQL; 
+	$customer_user_SQL = $ALL_customer_user_SQL;
+	$user_SQL = preg_replace('/ or $/i', '',$user_SQL);
+	$customer_user_SQL = preg_replace('/,$/i', '',$customer_user_SQL);
+	$user_SQL = "and ($user_SQL or selected_agents='|')";
+	$customer_user_SQL = "and chat_creator in($customer_user_SQL)";
+	}
 else
 	{
-	# $user_string=preg_replace("/^\||\|$/", "", $user_string);
 	$ASCII_rpt_header.="   Agents: ".preg_replace("/\|/", ", ", $user_string);
 	$user_SQL = preg_replace('/ or $/i', '',$user_SQL);
 	$customer_user_SQL = preg_replace('/,$/i', '',$customer_user_SQL);
-#	$user_agent_log_SQL = "and vicidial_agent_log.user IN($user_SQL)";
 	$user_SQL = "and ($user_SQL or selected_agents='|')";
 	$customer_user_SQL = "and chat_creator in($customer_user_SQL)";
+	$ASCII_border_header.="----------------------------------------------------+";
+	$ASCII_header       .=" ".sprintf("%-50s", "SELECTED AGENTS")." |";
+	$GRAPH_header.="<th class='column_header grey_graph_cell'>SELECTED AGENTS</th>";
+	}
+
+if ( (!preg_match('/\-\-ALL\-\-/',$user_string) ) and ($user_ct >= 1) )
+	{
+	$ASCII_rpt_header.="   Agents: ".preg_replace("/\|/", ", ", $user_string);
 	$ASCII_border_header.="----------------------------------------------------+";
 	$ASCII_header       .=" ".sprintf("%-50s", "SELECTED AGENTS")." |";
 	$GRAPH_header.="<th class='column_header grey_graph_cell'>SELECTED AGENTS</th>";
@@ -477,6 +514,7 @@ else
 $i=0;
 $group_string='|';
 $group_ct = count($group);
+$group_SQL = "";
 while($i < $group_ct)
 	{
 	$group[$i] = preg_replace('/[^-_0-9\p{L}]/u', '', $group[$i]);
@@ -487,13 +525,27 @@ while($i < $group_ct)
 		$group_SQL .= " selected_campaigns like '%|".$group[$i]."|%' or ";
 		$groupQS .= "&group[]=$group[$i]";
 		}
+	else if (preg_match('/\-\-ALL\-\-/',$group[$i]))
+		{
+		$group_string = trim($regexLOGallowed_campaigns);
+		$group_string = preg_replace("/ -/",'',$group_string);
+
+		$group_array = explode(" ", $group_string);
+		for ($q=0; $q<count($group_array); $q++)
+			{
+			$group_SQL .= " selected_campaigns like '%|".$group_array[$q]."|%' or ";
+			}
+
+		$group_string = "|".preg_replace("/ /","|",$group_string);
+		$groupQS .= "&group[]=$group[$i]";
+		$i=$group_ct;
+		}
 	$i++;
 	}
 if ( (preg_match('/\-\-ALL\-\-/',$group_string) ) or ($group_ct < 1) )
 	{$group_SQL = "";}
 else
 	{
-	# $group_string=preg_replace("/^\||\|$/", "", $group_string);
 	$ASCII_rpt_header.="   "._QXZ("Campaigns", 9).": ".preg_replace("/\|/", ", ", $group_string);
 	$group_SQL = preg_replace('/ or $/i', '',$group_SQL);
 	$group_SQL = "and ($group_SQL or selected_campaigns='|')";
@@ -502,31 +554,40 @@ else
 	$GRAPH_header.="<th class='column_header grey_graph_cell'>"._QXZ("SELECTED CAMPAIGNS")."</th>";
 	}
 
+/*
 $i=0;
-$inbound_group_string='|';
-$inbound_group_ct = count($inbound_group);
-while($i < $inbound_group_ct)
+# $inbound_group_string='|';
+if ( (preg_match('/\-\-ALL\-\-/',$inbound_group_string))
 	{
-	$inbound_group[$i] = preg_replace('/[^-_0-9\p{L}]/u', '', $inbound_group[$i]);
-	if ( (preg_match("/ $inbound_group[$i] /",$regexLOGallowed_campaigns)) or (preg_match("/-ALL/",$LOGallowed_campaigns)) )
+	$inbound_group_ct = count($inbound_group);
+	while($i < $inbound_group_ct)
 		{
-		$inbound_group_string .= "$inbound_group[$i]|";
-		$inbound_group_SQL .= "'$inbound_group[$i]',";
-		$inbound_groupQS .= "&inbound_group[]=$inbound_group[$i]";
+		$inbound_group[$i] = preg_replace('/[^-_0-9\p{L}]/u', '', $inbound_group[$i]);
+		if ( preg_match("/\|$inbound_group[$i]\|/",$inbound_groups_string) )
+			{
+			$inbound_group_string .= "$inbound_group[$i]|";
+			$inbound_group_SQL .= "'$inbound_group[$i]',";
+			$inbound_groupQS .= "&inbound_group[]=$inbound_group[$i]";
+			}
+		$i++;
 		}
-	$i++;
 	}
+*/
+
 if ( (preg_match('/\-\-ALL\-\-/',$inbound_group_string) ) or ($inbound_group_ct < 1) )
 	{$inbound_group_SQL = "";}
 else
 	{
-	# $group_string=preg_replace("/^\||\|$/", "", $group_string);
-	$ASCII_rpt_header.=_QXZ("Inbound groups", 22).": ".preg_replace("/\|/", ", ", $inbound_group_string);
 	$inbound_group_SQL = preg_replace('/,$/i', '',$inbound_group_SQL);
 	$inbound_group_SQL = "and group_id in ($inbound_group_SQL)";
-	$ASCII_border_header.="----------------------------------------------------+";
-	$ASCII_header       .=" ".sprintf("%-50s", "SELECTED INBOUND GROUPS")." |";
-	$GRAPH_header.="<th class='column_header grey_graph_cell'>"._QXZ("SELECTED INBOUND GROUPS")."</th>";
+
+	if ($chat_log_type=="CUSTOMER") 
+		{
+		$ASCII_rpt_header.=_QXZ("Inbound groups", 22).": ".preg_replace("/\|/", ", ", $inbound_group_string);
+		$ASCII_border_header.="----------------------------------------------------+";
+		$ASCII_header       .=" ".sprintf("%-50s", "SELECTED INBOUND GROUPS")." |";
+		$GRAPH_header.="<th class='column_header grey_graph_cell'>"._QXZ("SELECTED INBOUND GROUPS")."</th>";
+		}
 	}
 
 
@@ -656,7 +717,7 @@ while ($inbound_groups_to_print > $o)
 	$o++;
 	}
 $HTML_text.="</SELECT>\n";
-$HTML_text.="</TD>";
+$HTML_text.="<BR><font size=1>(CUSTOMER chat type only)</font></TD>";
 
 $HTML_text.="<TD VALIGN=TOP>"._QXZ("User Groups").":<BR>";
 $HTML_text.="<SELECT SIZE=5 NAME=user_group[] multiple>\n";
@@ -751,7 +812,7 @@ else
 
 
 	if ($chat_log_type=="INTERNAL") {
-		$stmt="select * from vicidial_manager_chats_archive where chat_start_date>='$query_date 00:00:00' and chat_start_date<='$end_date 23:59:59' $user_SQL$matching_text_SQL order by chat_start_date asc";
+		$stmt="select * from vicidial_manager_chats_archive where chat_start_date>='$query_date 00:00:00' and chat_start_date<='$end_date 23:59:59' $group_SQL$user_SQL$matching_text_SQL order by chat_start_date asc";
 		if ($DB) {echo "$stmt<BR>\n";}
 		$rslt=mysql_to_mysqli($stmt, $link);
 		if (mysqli_num_rows($rslt)>0) 
@@ -759,8 +820,8 @@ else
 			$ASCII_text.="$ASCII_rpt_header\n";
 			if ($DB) {$ASCII_text.=$stmt."\n";}
 			if ($DB) {$GRAPH_text.=$stmt."\n";}
-			$ASCII_border="+---------+---------------------+-----------+------------+---------+$ASCII_border_header\n";
-			$ASCII_header="| "._QXZ("CHAT ID",7)." | "._QXZ("CHAT START DATE",19)." | "._QXZ("CHAT TYPE",9)." | "._QXZ("STARTED BY",10)." | "._QXZ("REPLIES",7)." |$ASCII_header\n";
+			$ASCII_border="+---------+---------------------+-----------+----------------------+---------+$ASCII_border_header\n";
+			$ASCII_header="| "._QXZ("CHAT ID",7)." | "._QXZ("CHAT START DATE",19)." | "._QXZ("CHAT TYPE",9)." | "._QXZ("STARTED BY",20)." | "._QXZ("REPLIES",7)." |$ASCII_header\n";
 			$ASCII_text.=$ASCII_border.$ASCII_header.$ASCII_border;
 
 			$GRAPH_text.="<BR><BR><a name='callstatsgraph'/><table border='0' cellpadding='0' cellspacing='2' width='800'>";
@@ -772,7 +833,7 @@ else
 				$ASCII_text.="| ".sprintf("%7s", $row["manager_chat_id"])." ";
 				$ASCII_text.="| ".$row["chat_start_date"]." ";
 				$ASCII_text.="| ".sprintf("%9s", _QXZ($row["internal_chat_type"], 9))." ";
-				$ASCII_text.="| ".sprintf("%-10s", $row["manager"])." ";
+				$ASCII_text.="| ".sprintf("%-20s", $row["manager"])." ";
 				$ASCII_text.="|    ".$row["allow_replies"]."    ";
 				$selected_agents=preg_replace('/^\|$/', "ALL", $row["selected_agents"]);
 				$selected_user_groups=preg_replace('/^\|$/', "ALL", $row["selected_user_groups"]);
@@ -841,8 +902,8 @@ else
 			$ASCII_text.="$ASCII_rpt_header\n";
 			if ($DB) {$ASCII_text.=$stmt."\n";}
 			if ($DB) {$GRAPH_text.=$stmt."\n";}
-			$ASCII_border="+---------+---------------------+------------+----------------------------------------------------+$ASCII_border_header\n";
-			$ASCII_header="| "._QXZ("CHAT ID",7)." | "._QXZ("CHAT START DATE",19)." | "._QXZ("AGENT",10)." | "._QXZ("CUSTOMER",50)." |$ASCII_header\n";
+			$ASCII_border="+---------+---------------------+----------------------+----------------------------------------------------+$ASCII_border_header\n";
+			$ASCII_header="| "._QXZ("CHAT ID",7)." | "._QXZ("CHAT START DATE",19)." | "._QXZ("AGENT",20)." | "._QXZ("CUSTOMER",50)." |$ASCII_header\n";
 			$ASCII_text.=$ASCII_border.$ASCII_header.$ASCII_border;
 
 			$GRAPH_text.="<BR><BR><a name='callstatsgraph'/><table border='0' cellpadding='0' cellspacing='2' width='800'>";
@@ -853,7 +914,7 @@ else
 				$colspan='5';
 				$ASCII_text.="| ".sprintf("%7s", $row["chat_id"])." ";
 				$ASCII_text.="| ".$row["chat_start_time"]." ";
-				$ASCII_text.="| ".sprintf("%-10s", $row["chat_creator"])." ";
+				$ASCII_text.="| ".sprintf("%-20s", $row["chat_creator"])." ";
 				$ASCII_text.="| ".sprintf("%-50s", "$row[first_name] $row[last_name]")." ";
 				$selected_agents=preg_replace('/^\|$/', "ALL", $row["selected_agents"]);
 				$selected_inbound_groups=preg_replace('/^\|$/', "ALL", $row["selected_inbound_groups"]);
@@ -921,8 +982,10 @@ else
 			}
 	}
 
-	if ($file_download == 1)
+	if ($file_download == 1 && $download_chat_id > 0 )
 		{
+		# user level >=9?  user = user involved in CUSTOMER chat
+		# CUSTOMER chat - must be level 9 or user involved in chat/
 		$CSV_text.="\""._QXZ("$chat_log_type Chat Log Report")." $NOW_TIME\"\n";
 		$CSV_text.="\""._QXZ("Time range").": $query_date_BEGIN "._QXZ("to")." $query_date_END\"\n";
 		$ASCII_rpt_header=preg_replace('/\s\s\s/i', "\",\"", $ASCII_rpt_header);
@@ -933,9 +996,91 @@ else
 		$mgr_row=mysqli_fetch_row($mgr_rslt);
 		$mgr_name=$mgr_row[0];
 
+		$LOGavg = preg_replace("/ -/",'',trim($LOGadmin_viewable_groups));
+		$LOGavg = trim($LOGavg);
+		$LOGavg_array=explode(" ", $LOGavg);
+		# echo "Viewable user groups: "; print_r($LOGavg_array);
+
+		$LOGcamp = preg_replace("/ -/",'',trim($LOGallowed_campaigns));
+		$LOGcamp = trim($LOGcamp);
+		$LOGcamp_array=explode(" ", $LOGcamp);
+		# echo "Viewable campaigns: "; print_r($LOGcamp_array);
+
+		# echo "Viewable users: "; print_r($user_list);
+
+		# echo "Viewable in-groups: $inbound_group_string ==> $inbound_groups_string<BR>";
+
 		if ($DB) {$CSV_text.="|$mgr_stmt|\n";}
 
 		if ($chat_log_type=="INTERNAL") {
+			$validation_stmt="select manager, selected_agents, selected_user_groups, selected_campaigns from vicidial_manager_chats_archive where manager_chat_id='$download_chat_id'";
+			$validation_rslt=mysql_to_mysqli($validation_stmt, $link);
+			if (mysqli_num_rows($validation_rslt)>0)
+				{
+				$vrow=mysqli_fetch_row($validation_rslt);
+				$manager=$vrow[0];
+				$selected_agents=$vrow[1];
+				$selected_user_groups=$vrow[2];
+				$selected_campaigns=$vrow[3];
+
+
+				if (!in_array($manager, $user_list)) {echo _QXZ("You don't have permission to download this manager's chats."); die;}
+
+				if ($selected_agents=="|") 
+					{
+					if (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups))
+						{echo _QXZ("User permissions issue - you need \"ALL\" user group permissions to download this chat."); die;}
+					}
+				else
+					{
+					$selected_agents=preg_replace('/^\||\|$/', '', $selected_agents);
+					$selected_agents_array=explode("|", $selected_agents);
+					for ($a=0; $a<count($selected_agents_array); $a++)
+						{
+						if (!in_array($selected_agents_array[$a], $user_list))
+							{echo _QXZ("You don't have permission to view all agents involved in this chat."); die;}
+						}
+					}
+
+				if ($selected_user_groups=="|") 
+					{
+					if (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups))
+						{echo _QXZ("User group permissions issue - you need \"ALL\" user group permissions to download this chat."); die;}
+					}
+				else
+					{
+					$selected_user_groups=preg_replace('/^\||\|$/', '', $selected_user_groups);
+					$selected_user_groups_array=explode("|", $selected_user_groups);
+					for ($s=0; $s<count($selected_user_groups_array); $s++)
+						{
+						if (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups) && !in_array($selected_user_groups_array[$s], $LOGavg_array))
+							{echo _QXZ("You don't have permission to view all user groups involved in this chat."); die;}
+						}
+					}
+
+				if ($selected_campaigns=="|") 
+					{
+					if (!preg_match('/\-ALL\-CAMPAIGNS\-/i',$LOGallowed_campaigns))
+						{echo _QXZ("You need \"ALL campaigns\" campaigns permission to download this chat."); die;}
+					}
+				else
+					{
+					$selected_campaigns=preg_replace('/^\||\|$/', '', $selected_campaigns);
+					$selected_campaigns_array=explode("|", $selected_campaigns_array);
+					for ($c=0; $c<count($selected_campaigns_array); $c++)
+						{
+						if (!preg_match('/\-ALL\-CAMPAIGNS\-/i',$LOGallowed_campaigns) && !in_array($selected_campaigns_array[$c], $LOGcamp_array))
+							{echo _QXZ("You don't have permission to view all campaigns involved in this chat."); die;}
+						}
+					}
+
+				}
+			else
+				{
+				echo _QXZ("Invalid chat."); die;
+				}
+
+			# where manager in ($allowed_users) $user_SQL 
 			$user_stmt="select vu.user, vu.full_name from vicidial_users vu, vicidial_manager_chat_log_archive v where manager_chat_id='$download_chat_id' and v.user=vu.user";
 			if ($download_chat_subid) {$user_stmt.=" and manager_chat_subid='$download_chat_subid' ";}
 			$user_rslt=mysql_to_mysqli($user_stmt, $link);
@@ -958,15 +1103,33 @@ else
 				$CSV_text.="\"".$csv_row["message_date"]."\",\"".$poster."\",\"".$csv_row["message"]."\"\n";
 				}
 		} else if ($chat_log_type=="CUSTOMER") {
-			$csv_stmt="select * from vicidial_chat_log_archive where chat_id='$download_chat_id'  order by message_time asc";
-			$csv_rslt=mysql_to_mysqli($csv_stmt, $link);
-
-			$CSV_text.="\""._QXZ("MESSAGE TIME")."\",\""._QXZ("MESSAGE POSTED BY")."\",\""._QXZ("MESSAGE")."\"\n";
-			while($csv_row=mysqli_fetch_array($csv_rslt)) 
+			$validation_stmt="select chat_creator, group_id from vicidial_chat_archive where chat_id='$download_chat_id'";
+			$validation_rslt=mysql_to_mysqli($validation_stmt, $link);
+			if (mysqli_num_rows($validation_rslt)>0)
 				{
-				$CSV_text.="\"".$csv_row["message_time"]."\",\"".$csv_row["chat_member_name"]."\",\"".$csv_row["message"]."\"\n";
+				$vrow=mysqli_fetch_row($validation_rslt);
+				$chat_creator=$vrow[0];
+				$group_id=$vrow[1];
+
+				if (!in_array($chat_creator, $user_list)) {echo _QXZ("You don't have permission to download this user's chats."); die;}
+
+				if (!preg_match("/\|$group_id\|/", $inbound_groups_string) && !preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) {echo _QXZ("You don't have permission to download this group's chats."); die;}
+
+				$csv_stmt="select * from vicidial_chat_log_archive where chat_id='$download_chat_id' order by message_time asc";
+				$csv_rslt=mysql_to_mysqli($csv_stmt, $link);
+
+				$CSV_text.="\""._QXZ("MESSAGE TIME")."\",\""._QXZ("MESSAGE POSTED BY")."\",\""._QXZ("MESSAGE")."\"\n";
+				while($csv_row=mysqli_fetch_array($csv_rslt)) 
+					{
+					$CSV_text.="\"".$csv_row["message_time"]."\",\"".$csv_row["chat_member_name"]."\",\"".$csv_row["message"]."\"\n";
+					}
+				}
+			else
+				{
+				echo _QXZ("Invalid chat."); die;
 				}
 		}
+
 		$FILE_TIME = date("Ymd-His");
 		$CSVfilename = "AST_CHAT_LOG$US$FILE_TIME.csv";
 
