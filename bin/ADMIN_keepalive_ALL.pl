@@ -191,9 +191,10 @@
 # 260910-0116 - Small fix for PJSIP
 # 260922-1609 - Added ability for multiple contacts on PJSIP phones
 # 261127-1535 - Fix for special characters in URL variables
+# 261230-0112 - Force change of default server secret
 #
 
-$build = '261127-1535';
+$build = '261230-0112';
 
 $DB=0; # Debug flag
 $teodDB=0; # flag to log Timeclock End of Day processes to log file
@@ -601,6 +602,9 @@ if ($sthArows > 0)
 	$conf_engine = 					$aryA[11];
 	}
 $sthA->finish();
+
+# trigger replacement of default server secret
+if ($self_conf_secret eq 'test') {$rebuild_conf_files='Y';}
 
 %ast_ver_str = parse_asterisk_version($asterisk_version);
 if ($DBX) {print "Asterisk version: $ast_ver_str{major} $ast_ver_str{minor}\n";}
@@ -3264,6 +3268,25 @@ if ( ($active_asterisk_server =~ /Y/) && ($generate_vicidial_conf =~ /Y/) && ($r
 	{
 	if ($DB) {print "generating new auto-gen conf files\n";}
 
+	if ($self_conf_secret eq 'test') 
+		{
+		# generate new random number secret to replace 'test' default value
+		$new_conf_secret = int( rand(999999999999999999)) + 1000000000000000000;
+		$stmtA="UPDATE servers SET conf_secret='$new_conf_secret' where server_ip='$server_ip';";
+		$affected_rows = $dbhA->do($stmtA);
+		$self_conf_secret = $new_conf_secret;
+
+		# trigger rebuilding of dialplan on other asterisk servers in the cluster
+		$stmtA="UPDATE servers SET rebuild_conf_files='Y' where server_ip!='$server_ip' and generate_vicidial_conf='Y' and active_asterisk_server='Y';";
+		$affected_rowsS = $dbhA->do($stmtA);
+
+		# log server secret replacement to the admin log
+		if ($DB) {print "DEFAULT SERVER SECRET REPLACED being logged...\n";}
+		$stmtA="INSERT INTO vicidial_admin_log set event_date=NOW(), user='VDAD', ip_address='1.1.1.1', event_section='SERVERS', event_type='OTHER', record_id='$server_ip', event_code='DEFAULT SERVER SECRET REPLACED', event_sql='', event_notes='';";
+		$Iaffected_rows = $dbhA->do($stmtA);
+		if ($DBX) {print "DEFAULT SERVER SECRET REPLACED debug 1: |$affected_rows|$affected_rowsS|$Iaffected_rows|$new_conf_secret|$server_ip|\n";}
+		}
+
 	$hangup_exten_line = 'exten => h,1,AGI(agi://127.0.0.1:4577/call_log--HVcauses--PRI-----NODEBUG-----${HANGUPCAUSE}-----${DIALSTATUS}-----${DIALEDTIME}-----${ANSWEREDTIME})';
 	%ast_ver_str = parse_asterisk_version($asterisk_version);
 	if ($DBX) {print "Asterisk version: $ast_ver_str{major} $ast_ver_str{minor}\n";}
@@ -3468,7 +3491,8 @@ if ( ($active_asterisk_server =~ /Y/) && ($generate_vicidial_conf =~ /Y/) && ($r
 	$Liax .= "context=default\n";
 	$Liax .= "auth=plaintext\n";
 	$Liax .= "host=dynamic\n";
-	$Liax .= "permit=0.0.0.0/0.0.0.0\n";
+	$Liax .= "deny=0.0.0.0/0.0.0.0\n";
+	$Liax .= "permit=127.0.0.1/255.255.255.255\n";
 	$Liax .= "disallow=all\n";
 	$Liax .= "allow=ulaw\n";
 	if ($conf_qualify =~ /Y/) 
@@ -3483,7 +3507,8 @@ if ( ($active_asterisk_server =~ /Y/) && ($generate_vicidial_conf =~ /Y/) && ($r
 	$Liax .= "context=default\n";
 	$Liax .= "auth=plaintext\n";
 	$Liax .= "host=dynamic\n";
-	$Liax .= "permit=0.0.0.0/0.0.0.0\n";
+	$Liax .= "deny=0.0.0.0/0.0.0.0\n";
+	$Liax .= "permit=127.0.0.1/255.255.255.255\n";
 	$Liax .= "disallow=all\n";
 	$Liax .= "allow=ulaw\n";
 	if ($conf_qualify =~ /Y/) 
@@ -3498,7 +3523,8 @@ if ( ($active_asterisk_server =~ /Y/) && ($generate_vicidial_conf =~ /Y/) && ($r
 	$Liax .= "context=default\n";
 	$Liax .= "auth=plaintext\n";
 	$Liax .= "host=dynamic\n";
-	$Liax .= "permit=0.0.0.0/0.0.0.0\n";
+	$Liax .= "deny=0.0.0.0/0.0.0.0\n";
+	$Liax .= "permit=127.0.0.1/255.255.255.255\n";
 	$Liax .= "disallow=all\n";
 	$Liax .= "allow=ulaw\n";
 	if ($conf_qualify =~ /Y/) 
