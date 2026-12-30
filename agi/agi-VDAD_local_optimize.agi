@@ -7,12 +7,13 @@
 # two digits stripped off. IE 138368 -> 8368. This is to overcome the change
 # to Local channels in Asterisk 12 and later.
 #
-# Copyright (C) 2018  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGELOG
 # 170104-1700 - First build
 # 170420-1100 - Indexed call_date and added it to the channel lookup
 # 180511-1220 - Changed to use server-specific cid_channels_recent table
+# 261230-1522 - Sanitize input variables
 #
 
 use strict;
@@ -78,7 +79,9 @@ my $PADserver_ip = $conf{VARserver_ip};
 $PADserver_ip =~ s/(\d+)(\.|$)/sprintf "%3.3d$2",$1/eg; 
 $PADserver_ip =~ s/\.//eg; 
 
-my %agi_vars = $AGI->ReadParse();
+my %raw_agi_vars = $AGI->ReadParse();
+
+my %agi_vars = sanitize_agi_input(\%raw_agi_vars);
 
 my $channel = $agi_vars{'channel'};
 my $cid_name = $agi_vars{'calleridname'};
@@ -253,3 +256,76 @@ sub getTime
         $sec = "0" . $sec if ($sec < 10);
         return ($sec,$min,$hour,$mday,$mon,$year);
         }
+
+
+# filter incoming agi arguments
+sub sanitize_agi_input {
+	my ($raw_input) = @_;
+	my %clean;
+
+	return %clean unless ref($raw_input) eq 'HASH';
+ 
+	# Define strict allow-list regexes and max lengths for every standard AGI key
+	my %rules = (
+		# Strictly numeric fields
+		callingpres	=> { regex => qr/[^0-9]/,			max => 5  },
+		callingani2	=> { regex => qr/[^0-9]/,			max => 5  },
+		callington	=> { regex => qr/[^0-9]/,			max => 5  },
+		callingtns	=> { regex => qr/[^0-9]/,			max => 5  },
+		enhanced	=> { regex => qr/[^0-9.]/,			max => 5  },
+		threadid	=> { regex => qr/[^-0-9]/,			max => 25 },
+
+		# Alphanumeric & basic punctuation (IDs, versions, languages)
+		uniqueid	=> { regex => qr/[^-._0-9a-zA-Z]/,		max => 64 },
+		version		=> { regex => qr/[^-._0-9a-zA-Z]/,		max => 32 },
+		language	=> { regex => qr/[^-_a-zA-Z]/,			max => 16 },
+		type		=> { regex => qr/[^-_0-9a-zA-Z]/,		max => 32 },
+		accountcode	=> { regex => qr/[^-_0-9a-zA-Z]/,		max => 64 },
+
+		# Dialplan & routing identifiers (allow @, /, ;, :, +, *, #)
+		context		=> { regex => qr/[^-_0-9a-zA-Z]/,		max => 80 },
+		priority	=> { regex => qr/[^-_0-9a-zA-Z]/,		max => 10 },
+		extension	=> { regex => qr/[^-+*#_0-9a-zA-Z]/,		max => 80 },
+		channel		=> { regex => qr/[^-\/\@:;._0-9a-zA-Z]/,	max => 128 },
+		request		=> { regex => qr/[^-\/:._0-9a-zA-Z]/,		max => 255 },
+
+		# Phone numbers / URIs (allow +, *, #, @, ., -, alphanumeric for SIP URIs/unknown)
+		callerid	=> { regex => qr/[^-+*#\@._0-9a-zA-Z]/,		max => 80 },
+		dnid		=> { regex => qr/[^-+*#\@._0-9a-zA-Z]/,		max => 80 },
+		rdnis		=> { regex => qr/[^-+*#\@._0-9a-zA-Z]/,		max => 80 },
+
+		# Display names: Allow letters, numbers, spaces, and safe punctuation
+		# (NO quotes, backslashes, semicolons, or control chars)
+		calleridname	=> { regex => qr/[^a-zA-Z0-9 .,\-_()+\@]/,	max => 80 },
+	);
+
+	# Only copy and sanitize keys that are explicitly defined in our allow-list
+	for my $key (keys %rules) {
+		my $val = $raw_input->{$key} // '';
+
+		# Strip any character NOT in the allow-list
+		$val =~ s/$rules{$key}{regex}//g;
+
+		# Enforce maximum length
+		$val = substr($val, 0, $rules{$key}{max});
+
+		$clean{$key} = $val;
+
+		#print STDERR "$key = $val\n";
+	}
+
+	# Sanitize arg_1 through arg_24
+	for my $i (1 .. 24) {
+		my $key = "arg_$i";
+		next unless exists $raw_input->{$key};
+
+		my $val = $raw_input->{$key} // '';
+
+		# Allow letters, numbers, spaces, and safe punctuation
+		$val =~ s/[^a-zA-Z0-9 .,-_()+@]//g;
+
+		$clean{$key} = substr($val, 0, 128);
+	}
+
+	return %clean;
+}
