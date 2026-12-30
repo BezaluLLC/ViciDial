@@ -1,7 +1,7 @@
 <?php 
 # reset_agent_pass_email.php
 # 
-# Copyright (C) 2023  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # NOTE: It is required that you add a Settings Container with the ID of 'AGENT_RESET_OPTIONS' for this utility to work
 #
@@ -11,6 +11,7 @@
 #
 # CHANGES
 # 230122-2244 - First build based on reset_agent_pass.php
+# 261230-0916 - Permissions fixes, ignore email input
 #
 
 $startMS = microtime();
@@ -33,18 +34,14 @@ if (isset($_GET["group"]))				{$group=$_GET["group"];}
 	elseif (isset($_POST["group"]))		{$group=$_POST["group"];}
 if (isset($_GET["reset_agent"]))			{$reset_agent=$_GET["reset_agent"];}
 	elseif (isset($_POST["reset_agent"]))	{$reset_agent=$_POST["reset_agent"];}
-if (isset($_GET["list_id"]))			{$list_id=$_GET["list_id"];}
-	elseif (isset($_POST["list_id"]))	{$list_id=$_POST["list_id"];}
-if (isset($_GET["server_ip"]))			{$server_ip=$_GET["server_ip"];}
-	elseif (isset($_POST["server_ip"]))	{$server_ip=$_POST["server_ip"];}
 if (isset($_GET["submit"]))				{$submit=$_GET["submit"];}
 	elseif (isset($_POST["submit"]))	{$submit=$_POST["submit"];}
 if (isset($_GET["SUBMIT"]))				{$SUBMIT=$_GET["SUBMIT"];}
 	elseif (isset($_POST["SUBMIT"]))	{$SUBMIT=$_POST["SUBMIT"];}
 if (isset($_GET["stage"]))				{$stage=$_GET["stage"];}
 	elseif (isset($_POST["stage"]))	{$stage=$_POST["stage"];}
-if (isset($_GET["email"]))				{$email=$_GET["email"];}
-	elseif (isset($_POST["email"]))		{$email=$_POST["email"];}
+#if (isset($_GET["email"]))				{$email=$_GET["email"];}
+#	elseif (isset($_POST["email"]))		{$email=$_POST["email"];}
 
 $DB=preg_replace("/[^0-9a-zA-Z]/","",$DB);
 
@@ -70,12 +67,10 @@ if ($SSallow_web_debug < 1) {$DB=0;}
 ##### END SETTINGS LOOKUP #####
 ###########################################
 
-$list_id = preg_replace('/[^0-9]/', '', $list_id);
 $group = preg_replace('/[^-_0-9a-zA-Z]/', '', $group);
 $submit = preg_replace('/[^-_0-9a-zA-Z]/', '', $submit);
 $SUBMIT = preg_replace('/[^-_0-9a-zA-Z]/', '', $SUBMIT);
 $stage = preg_replace('/[^-_0-9a-zA-Z]/', '', $stage);
-$server_ip = preg_replace('/[^-\.\:\_0-9a-zA-Z]/', '', $server_ip);
 
 if ($non_latin < 1)
 	{
@@ -159,12 +154,13 @@ else
 	exit;
 	}
 
-$stmt="SELECT modify_users,user_group,user_level from vicidial_users where user='$PHP_AUTH_USER';";
+$stmt="SELECT modify_users,user_group,user_level,modify_same_user_level from vicidial_users where user='$PHP_AUTH_USER';";
 $rslt=mysql_to_mysqli($stmt, $link);
 $row=mysqli_fetch_row($rslt);
 $LOGmodify_users =	$row[0];
 $LOGuser_group =	$row[1];
 $LOGuser_level =	$row[2];
+$LOGmodify_same_user_level = $row[3];
 
 if ($LOGmodify_users < 1)
 	{
@@ -173,12 +169,25 @@ if ($LOGmodify_users < 1)
 	exit;
 	}
 
-$stmt="SELECT reports_header_override,admin_home_url from vicidial_user_groups where user_group='$LOGuser_group';";
+$stmt="SELECT reports_header_override,admin_home_url,admin_viewable_groups from vicidial_user_groups where user_group='$LOGuser_group';";
 $rslt=mysql_to_mysqli($stmt, $link);
 $row=mysqli_fetch_row($rslt);
 $LOGreports_header_override	=	$row[0];
 $LOGadmin_home_url =			$row[1];
+$LOGadmin_viewable_groups =		$row[2];
 if (strlen($LOGadmin_home_url) > 5) {$SSadmin_home_url = $LOGadmin_home_url;}
+
+$LOGadmin_viewable_groupsSQL='';
+$vuLOGadmin_viewable_groupsSQL='';
+$whereLOGadmin_viewable_groupsSQL='';
+if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGadmin_viewable_groups) > 3) )
+	{
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ -/",'',$LOGadmin_viewable_groups);
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
+	$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	$whereLOGadmin_viewable_groupsSQL = "where user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	$vuLOGadmin_viewable_groupsSQL = "and vicidial_users.user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	}
 
 
 ##### BEGIN log visit to the vicidial_report_log table #####
@@ -275,10 +284,6 @@ echo "<TITLE>"._QXZ("Reset Agent Password")."</TITLE></HEAD><BODY BGCOLOR=WHITE 
 	require("admin_header.php");
 
 
-
-
-
-
 $stmt = "SELECT count(*) FROM vicidial_settings_containers where container_id='AGENT_RESET_OPTIONS';";
 $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {echo "$stmt\n";}
@@ -357,10 +362,8 @@ else
 if (strlen($reset_agent) < 1)
 	{
 	$owner_menu="<option value=\"\">--- "._QXZ("SELECT AGENT HERE")." ---</option>\n";
-	$list_idSQL='';
 	$owners_to_print=0;
-	if (strlen($list_id) > 1) {$list_idSQL = "and list_id='$list_id'";}
-	$stmt="SELECT user from vicidial_users where user_level < $LOGuser_level $user_groupSQL order by user;";
+	$stmt="SELECT user from vicidial_users where user_level < $LOGuser_level $user_groupSQL $LOGadmin_viewable_groupsSQL order by user;";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	if ($DB) {echo "$stmt\n";}
 	if ($rslt) {$owners_to_print = mysqli_num_rows($rslt);}
@@ -376,7 +379,7 @@ if (strlen($reset_agent) < 1)
 	while ($i < $owners_to_print)
 		{
 		$users_to_print=0;
-		$stmt="SELECT user,full_name from vicidial_users where user='$owners[$i]';";
+		$stmt="SELECT user,full_name from vicidial_users where user='$owners[$i]' $LOGadmin_viewable_groupsSQL;";
 		$rslt=mysql_to_mysqli($stmt, $link);
 		if ($DB) {echo "$stmt\n";}
 		if ($rslt) {$users_to_print = mysqli_num_rows($rslt);}
@@ -411,18 +414,36 @@ else
 	{
 	$email_good=0;
 
-	$stmt="SELECT email,full_name from vicidial_users where user='$reset_agent';";
+	$stmt="SELECT email,full_name,user_level from vicidial_users where user='$reset_agent' and user_level <= $LOGuser_level $LOGadmin_viewable_groupsSQL;";
 	$rslt=mysql_to_mysqli($stmt, $link);
-	$row=mysqli_fetch_row($rslt);
-	$DBemail =		$row[0];
-	$DBfull_name =	$row[1];
-	if ($fullname_clean > 0)
-		{$DBfull_name = preg_replace("/.*\_/",'',$DBfull_name);}
-
-	if (strlen($email) < 5)
+	if ($rslt) {$users_to_print = mysqli_num_rows($rslt);}
+	if ($users_to_print > 0)
 		{
+		$row=mysqli_fetch_row($rslt);
+		$DBemail =		$row[0];
+		$DBfull_name =	$row[1];
+		$DBuser_level = $row[2];
+		if ($fullname_clean > 0)
+			{$DBfull_name = preg_replace("/.*\_/",'',$DBfull_name);}
+
 		$email = $DBemail;
 		}
+	else
+		{
+		echo "ERROR: User not found: $reset_agent \n";
+		exit;
+		}
+
+	if ( ( ($DBuser_level >= $LOGuser_level) and ($LOGuser_level < 9) ) or ( ($LOGmodify_same_user_level < 1) and ($LOGuser_level > 8) and ($DBuser_level > 8) ) )
+		{
+		echo _QXZ("ERROR: User level mismatch")."\n";
+		exit;
+		}
+
+#	if (strlen($email) < 5)
+#		{
+#		$email = $DBemail;
+#		}
 	if (filter_var($email, FILTER_VALIDATE_EMAIL))
 		{
 		$email_good++;
