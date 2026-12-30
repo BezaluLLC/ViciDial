@@ -1,7 +1,7 @@
 <?php
 # manager_chat_actions.php
 # 
-# Copyright (C) 2024  Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # Contains PHP actions for manager_chat_interface.php - works with vicidial_chat.js
 #
@@ -15,6 +15,7 @@
 # 170409-1550 - Added IP List validation code
 # 220223-0934 - Added allow_web_debug system setting
 # 240801-1130 - Code updates for PHP8 compatibility
+# 261230-1530 - Code updates for security patches
 #
 
 $admin_version = '2.14-8';
@@ -73,6 +74,7 @@ $action = preg_replace("/[^-_0-9a-zA-Z]/", "",$action);
 $manager_chat_id = preg_replace("/[^-_0-9a-zA-Z]/", "",$manager_chat_id);
 $chat_sub_id = preg_replace("/[^-_0-9a-zA-Z]/", "",$chat_sub_id);
 if (!is_array($chat_sub_ids)) {$chat_sub_ids=array();}
+if (!isset($manager_chat_id)) {exit;}
 $reload_chat_span = preg_replace("/[^-_0-9a-zA-Z]/", "",$reload_chat_span);
 
 ### Variables filtered further down in the code
@@ -137,6 +139,10 @@ if ($SSallow_chats < 1)
 	exit;
 	}
 
+$chat_auth_stmt="select count(*) from vicidial_manager_chat_log where manager_chat_id='$manager_chat_id' and manager='$PHP_AUTH_USER'";
+$chat_auth_rslt=mysql_to_mysqli($chat_auth_stmt, $link);
+$chat_auth_row=mysqli_fetch_row($chat_auth_rslt);
+if ($chat_auth_row[0] < 1) {echo _QXZ("Access denied"); exit;}
 
 $chat_sub_id_ct=count($chat_sub_ids);
 
@@ -209,7 +215,7 @@ if ($action=="PrintSubChatText") {
 		$chat_sub_id=$chat_sub_ids[$i];
 		$span_name="manager_chat_".$manager_chat_id."_".$chat_sub_id;
 
-		$stmt="select vm.message_posted_by, vm.message, vm.message_date, vu.full_name, vm.manager, vm.manager_chat_subid from vicidial_manager_chats vmc, vicidial_manager_chat_log vm, vicidial_users vu where vmc.manager_chat_id='$manager_chat_id' and vmc.manager_chat_id=vm.manager_chat_id and vm.manager_chat_subid='$chat_sub_id' and vm.user=vu.user order by vm.manager_chat_subid asc, message_date desc";
+		$stmt="select vm.message_posted_by, vm.message, vm.message_date, vu.full_name, vm.manager, vm.manager_chat_subid from vicidial_manager_chats vmc, vicidial_manager_chat_log vm, vicidial_users vu where vmc.manager_chat_id='$manager_chat_id' and vmc.manager_chat_id=vm.manager_chat_id and vm.manager_chat_subid='$chat_sub_id' and vm.manager='$PHP_AUTH_USER' and vm.user=vu.user order by vm.manager_chat_subid asc, message_date desc";
 	if ($debug==1) {echo "$stmt<BR>\n";}
 
 		$rslt=mysql_to_mysqli($stmt, $link);
@@ -239,6 +245,7 @@ if ($action=="SendChatMessage" && $chat_message) {
 
 		$chat_message = preg_replace("/\r/i",'',$chat_message);
 		$chat_message = preg_replace("/\n/i",' ',$chat_message);
+		$chat_message = strip_tags($chat_message);
 
 		$message_id=date("U").".".rand(10000000,99999999);
 

@@ -1,7 +1,7 @@
 <?php
 # manager_chat_interface.php
 # 
-# Copyright (C) 2024  Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # This page is for managers (level 8 or higher) to chat with live agents
 #
@@ -18,6 +18,7 @@
 # 210114-1338 - Fixed user group permission bug, Issue #1240
 # 220223-0933 - Added allow_web_debug system setting
 # 240801-1130 - Code updates for PHP8 compatibility
+# 261230-1530 - Code updates for security patches
 #
 
 $admin_version = '2.14-11';
@@ -200,6 +201,11 @@ if ($SSallow_chats < 1)
 
 if ($end_all_chats) 
 	{
+	$chat_auth_stmt="select count(*) from vicidial_manager_chat_log where manager_chat_id='$end_all_chats' and manager='$PHP_AUTH_USER'";
+	$chat_auth_rslt=mysql_to_mysqli($chat_auth_stmt, $link);
+	$chat_auth_row=mysqli_fetch_row($chat_auth_rslt);
+	if ($chat_auth_row[0] < 1) {echo _QXZ("Access denied"); exit;}	
+
 	$archive_stmt="insert ignore into vicidial_manager_chat_log_archive select * from vicidial_manager_chat_log where manager_chat_id='$end_all_chats'";
 	$archive_rslt=mysql_to_mysqli($archive_stmt, $link);
 
