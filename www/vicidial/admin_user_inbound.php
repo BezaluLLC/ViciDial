@@ -1,17 +1,18 @@
 <?php
 # admin_user_inbound.php
 # 
-# Copyright (C) 2023  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # this screen will control the optional user list new limit override settings 
 #
 #
 # changes:
 # 230523-0942 - First Build
+# 261231-0934 - Permissions fixes
 #
 
-$admin_version = '2.14-1';
-$build = '230523-0942';
+$admin_version = '2.14-2';
+$build = '261231-0934';
 
 require("dbconnect_mysqli.php");
 require("functions.php");
@@ -165,17 +166,6 @@ $LOGallowed_campaigns =			$row[0];
 $LOGallowed_reports =			$row[1];
 $LOGadmin_viewable_groups =		$row[2];
 $LOGadmin_viewable_call_times =	$row[3];
-
-$LOGallowed_campaignsSQL='';
-$whereLOGallowed_campaignsSQL='';
-if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
-	{
-	$rawLOGallowed_campaignsSQL = preg_replace("/ -/",'',$LOGallowed_campaigns);
-	$rawLOGallowed_campaignsSQL = preg_replace("/ /","','",$rawLOGallowed_campaignsSQL);
-	$LOGallowed_campaignsSQL = "and campaign_id IN('$rawLOGallowed_campaignsSQL')";
-	$whereLOGallowed_campaignsSQL = "where campaign_id IN('$rawLOGallowed_campaignsSQL')";
-	}
-$regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
 
 $LOGadmin_viewable_groupsSQL='';
 $vuLOGadmin_viewable_groupsSQL='';

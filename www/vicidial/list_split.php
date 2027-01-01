@@ -1,7 +1,7 @@
 <?php
 # list_split.php - split one big list into smaller lists. Part of Admin Utilities.
 #
-# Copyright (C) 2022  Matt Florell,Michael Cargile <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell,Michael Cargile <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 140916-1215 - Initial Build
@@ -15,10 +15,11 @@
 # 210427-1741 - Added more list count options
 # 220227-2204 - Added allow_web_debug system setting
 # 261021-1827 - PHP CVE patch
+# 261230-1045 - Permissions fixes
 #
 
-$version = '2.14-10';
-$build = '220227-2204';
+$version = '2.14-11';
+$build = '261230-1045';
 
 require("dbconnect_mysqli.php");
 require("functions.php");
@@ -150,6 +151,22 @@ $user_group =		$rights_row[1];
 $load_leads =		$rights_row[2];
 $modify_leads =		$rights_row[3];
 $modify_lists =		$rights_row[4];
+
+$stmt="SELECT allowed_campaigns,allowed_reports,admin_viewable_groups,admin_viewable_call_times from vicidial_user_groups where user_group='$user_group';";
+if ($DB) {$HTML_text.="|$stmt|\n";}
+$rslt=mysql_to_mysqli($stmt, $link);
+$row=mysqli_fetch_row($rslt);
+$LOGallowed_campaigns =			$row[0];
+$LOGallowed_reports =			$row[1];
+$LOGadmin_viewable_groups =		$row[2];
+$LOGadmin_viewable_call_times =	$row[3];
+
+if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
+	{
+	header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("You need to have all campaigns user groups permissions to use this tool");
+	exit;
+	}
 
 # check their permissions
 if ( $user_level < 9 )

@@ -1,7 +1,7 @@
 <?php
 # callbacks_export.php
 # 
-# Copyright (C) 2024  Matt Florell <vicidial@gmail.com>, Joe Johnson <joej@vicidial.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>, Joe Johnson <joej@vicidial.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 200622-1615 - First build 
@@ -9,6 +9,7 @@
 # 220713-1748 - Added user & count to output/modified SQL
 # 220812-1000 - Added User Group report permissions checking
 # 240801-1130 - Code updates for PHP8 compatibility
+# 261230-1633 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -154,6 +155,12 @@ else
 	$ul_clause="where user_level<$user_level";
 	}
 
+if ($user_level < 8)
+	{
+	Header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("You do not have permissions to use this utility").": |$PHP_AUTH_USER|\n";
+	exit;
+	}
 if ($LOGmodify_leads < 1)
 	{
 	Header ("Content-type: text/html; charset=utf-8");
@@ -189,16 +196,6 @@ if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGa
 	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
 	$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
 	$whereLOGadmin_viewable_groupsSQL = "where user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
-	}
-
-$LOGadmin_viewable_call_timesSQL='';
-$whereLOGadmin_viewable_call_timesSQL='';
-if ( (!preg_match('/\-\-ALL\-\-/i', $LOGadmin_viewable_call_times)) and (strlen($LOGadmin_viewable_call_times) > 3) )
-	{
-	$rawLOGadmin_viewable_call_timesSQL = preg_replace("/ -/",'',$LOGadmin_viewable_call_times);
-	$rawLOGadmin_viewable_call_timesSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_call_timesSQL);
-	$LOGadmin_viewable_call_timesSQL = "and call_time_id IN('---ALL---','$rawLOGadmin_viewable_call_timesSQL')";
-	$whereLOGadmin_viewable_call_timesSQL = "where call_time_id IN('---ALL---','$rawLOGadmin_viewable_call_timesSQL')";
 	}
 
 if ( (!preg_match("/$report_name/",$LOGallowed_reports)) and (!preg_match("/ALL REPORTS/",$LOGallowed_reports)) )
@@ -334,7 +331,7 @@ if ($SUBMIT)
 		$daySQL=" callback_time>='$query_date 00:00:00' and callback_time<='$end_date 23:59:59' ";
 
 		# $callback_stmt="select vc.lead_id, phone_number, vc.status, entry_time, callback_time, vc.comments, vc.user from vicidial_callbacks vc, vicidial_list v where v.lead_id=vc.lead_id $groupsSQL $daySQL order by callback_time asc, entry_date asc";
-		$callback_stmt="select lead_id, status, entry_time, callback_time, comments, user from vicidial_callbacks where $daySQL $groupsSQL order by callback_time asc, entry_time asc";
+		$callback_stmt="select lead_id, status, entry_time, callback_time, comments, user from vicidial_callbacks where $daySQL $groupsSQL $LOGadmin_viewable_groupsSQL order by callback_time asc, entry_time asc";
 		$callback_rslt=mysql_to_mysqli($callback_stmt, $link);
 		$callbacks_count=mysqli_num_rows($callback_rslt);
 
@@ -525,7 +522,7 @@ $purge_verbiage=array();
 	echo $err_msg;
 	echo "<tr>";
 	echo "<td align='left' width='270'>";
-	$stmt="SELECT campaign_id, count(*) as ct from vicidial_callbacks $whereLOGallowed_campaignsSQL group by campaign_id order by campaign_id";
+	$stmt="SELECT campaign_id, count(*) as ct from vicidial_callbacks $whereLOGallowed_campaignsSQL $LOGadmin_viewable_groupsSQL group by campaign_id order by campaign_id";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	if ($DB) {echo "$stmt\n";}
 	echo "<B>"._QXZ("Campaigns with callbacks").":</B>$NWB#cb-bulk-campaigns$NWE<BR><select name='cb_groups[]' size=5 multiple>\n";

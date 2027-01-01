@@ -20,10 +20,11 @@
 # 220228-1025 - Added allow_web_debug system setting
 # 260601-1702 - Added permissions errors warning messages
 # 261218-1340 - Permissions fixes
+# 261230-1040 - Permissions fixes
 #
 
-$version = '2.14-16';
-$build = '261218-1340';
+$version = '2.14-17';
+$build = '261230-1040';
 
 # This limit is to prevent data inconsistancies.
 # If there are too many leads in a list this
@@ -166,7 +167,7 @@ header ("Cache-Control: no-cache, must-revalidate");  // HTTP/1.1
 header ("Pragma: no-cache");			  // HTTP/1.0
 
 # valid user
-$rights_stmt = "SELECT load_leads,user_group, delete_lists, modify_leads, modify_lists from vicidial_users where user='$PHP_AUTH_USER';";
+$rights_stmt = "SELECT load_leads,user_group, delete_lists, modify_leads, modify_lists, user_level from vicidial_users where user='$PHP_AUTH_USER';";
 if ($DB) {echo "|$stmt|\n";}
 $rights_rslt=mysql_to_mysqli($rights_stmt, $link);
 $rights_row=mysqli_fetch_row($rights_rslt);
@@ -175,6 +176,7 @@ $user_group =		$rights_row[1];
 $delete_lists =		$rights_row[2];
 $modify_leads =		$rights_row[3];
 $modify_lists =		$rights_row[4];
+$user_level =		$rights_row[5];
 
 # check their permissions
 if ( $load_leads < 1 )
@@ -193,6 +195,12 @@ if ( $modify_lists < 1 )
 	{
 	header ("Content-type: text/html; charset=utf-8");
 	echo _QXZ("You do not have permissions to modify lists")."\n";
+	exit;
+	}
+if ( $user_level < 9 )
+	{
+	header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("You do not have permissions to use this utility")."\n";
 	exit;
 	}
 

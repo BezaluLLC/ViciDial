@@ -1,7 +1,7 @@
 <?php 
 # AST_vdad_debug_log_report.php
 # 
-# Copyright (C) 2022  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 161124-0737 - First build
@@ -9,6 +9,7 @@
 # 170409-1550 - Added IP List validation code
 # 220301-1650 - Added allow_web_debug system setting
 # 220812-0930 - Added User Group report permissions checking
+# 261229-1512 - Permission fixes
 #
 
 $startMS = microtime();
@@ -134,7 +135,7 @@ if ($auth > 0)
 	$row=mysqli_fetch_row($rslt);
 	$admin_auth=$row[0];
 
-	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 6 and view_reports='1';";
+	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 8 and view_reports='1';";
 	if ($DB) {echo "|$stmt|\n";}
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$row=mysqli_fetch_row($rslt);
@@ -142,7 +143,7 @@ if ($auth > 0)
 
 	if ($reports_auth < 1)
 		{
-		$VDdisplayMESSAGE = _QXZ("You are not allowed to view reports");
+		$VDdisplayMESSAGE = _QXZ("You are not allowed to view admin reports");
 		Header ("Content-type: text/html; charset=utf-8");
 		echo "$VDdisplayMESSAGE: |$PHP_AUTH_USER|$auth_message|\n";
 		exit;
@@ -185,16 +186,13 @@ $LOGallowed_reports =			$row[1];
 $LOGadmin_viewable_groups =		$row[2];
 $LOGadmin_viewable_call_times =	$row[3];
 
-$LOGallowed_campaignsSQL='';
-$whereLOGallowed_campaignsSQL='';
 if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
 	{
-	$rawLOGallowed_campaignsSQL = preg_replace("/ -/",'',$LOGallowed_campaigns);
-	$rawLOGallowed_campaignsSQL = preg_replace("/ /","','",$rawLOGallowed_campaignsSQL);
-	$LOGallowed_campaignsSQL = "and campaign_id IN('$rawLOGallowed_campaignsSQL')";
-	$whereLOGallowed_campaignsSQL = "where campaign_id IN('$rawLOGallowed_campaignsSQL')";
+    Header("WWW-Authenticate: Basic realm=\"CONTACT-CENTER-ADMIN\"");
+    Header("HTTP/1.0 401 Unauthorized");
+    echo "You are not allowed to view this report: |$PHP_AUTH_USER|$report_name|\n";
+    exit;
 	}
-$regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
 
 if ( (!preg_match("/$report_name/",$LOGallowed_reports)) and (!preg_match("/ALL REPORTS/",$LOGallowed_reports)) )
 	{
@@ -752,16 +750,26 @@ if ($SUBMIT) {
 			$i++;
 			}
 
-		$LRERR_pct=( ($LRERR / $i) * 100);
+		$LRERR_pct=0;
+		if ($LRERR > 0)
+			{$LRERR_pct=( ($LRERR / $i) * 100);}
 		$LRERR_pct = sprintf("%01.2f", $LRERR_pct);
-		$LRERR_avg = ($LRERR_total / $LRERR);
+		$LRERR_avg=0;
+		if ($LRERR > 0)
+			{$LRERR_avg = ($LRERR_total / $LRERR);}
 		$LRERR_avg = sprintf("%01.6f", $LRERR_avg);
 
-		$preroute_avg = ($preroute_total / $preroute);
+		$preroute_avg=0;
+		if ($preroute > 0)
+			{$preroute_avg = ($preroute_total / $preroute);}
 		$preroute_avg = sprintf("%01.6f", $preroute_avg);
-		$LRpreroute_avg = ($LRpreroute_total / $LRpreroute);
+		$preroute_avg=0;
+		if ($LRpreroute > 0)
+			{$LRpreroute_avg = ($LRpreroute_total / $LRpreroute);}
 		$LRpreroute_avg = sprintf("%01.6f", $LRpreroute_avg);
-		$nLRpreroute_avg = ($nLRpreroute_total / $nLRpreroute);
+		$preroute_avg=0;
+		if ($nLRpreroute > 0)
+			{$nLRpreroute_avg = ($nLRpreroute_total / $nLRpreroute);}
 		$nLRpreroute_avg = sprintf("%01.6f", $nLRpreroute_avg);
 
 		$MAIN.= "\nFINISHED - \n";

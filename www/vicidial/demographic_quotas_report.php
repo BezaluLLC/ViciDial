@@ -1,10 +1,11 @@
 <?php 
 # demographic_quotas_report.php
 # 
-# Copyright (C) 2023  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 230515-0922 - First build
+# 261229-1547 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -236,7 +237,7 @@ if ( (strlen($slave_db_server)>5) and (preg_match("/$report_name/",$reports_use_
 	$MAIN.="<!-- Using slave server $slave_db_server $db_source -->\n";
 	}
 
-$stmt="select campaign_id,campaign_name from vicidial_campaigns order by campaign_id;";
+$stmt="select campaign_id,campaign_name from vicidial_campaigns $whereLOGallowed_campaignsSQL order by campaign_id;";
 $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {echo "$stmt\n";}
 $campaigns_to_print = mysqli_num_rows($rslt);
@@ -303,7 +304,7 @@ if (!$group)
 
 else
 	{
-	$stmt="select count(*) from vicidial_hopper where campaign_id='" . mysqli_real_escape_string($link, $group) . "';";
+	$stmt="select count(*) from vicidial_hopper where campaign_id='" . mysqli_real_escape_string($link, $group) . "' $LOGallowed_campaignsSQL;";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	if ($DB) {echo "$stmt\n";}
 	$row=mysqli_fetch_row($rslt);
@@ -314,7 +315,7 @@ else
 
 
 	$campaign_activeSTATUS = "<font color=red><b>"._QXZ("INACTIVE")."</b></font>";
-	$stmt="select demographic_quotas,demographic_quotas_container,demographic_quotas_rerank,demographic_quotas_list_resets,campaign_logindate,campaign_calldate,campaign_name,active,dial_statuses,hopper_level,demographic_quotas_last_rerank from vicidial_campaigns where campaign_id='" . mysqli_real_escape_string($link, $group) . "';";
+	$stmt="select demographic_quotas,demographic_quotas_container,demographic_quotas_rerank,demographic_quotas_list_resets,campaign_logindate,campaign_calldate,campaign_name,active,dial_statuses,hopper_level,demographic_quotas_last_rerank from vicidial_campaigns where campaign_id='" . mysqli_real_escape_string($link, $group) . "' $LOGallowed_campaignsSQL;";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$camp_ct = mysqli_num_rows($rslt);
 	if ($DB) {echo "$camp_ct|$stmt|\n";}
@@ -340,7 +341,7 @@ else
 	$calls_today=0;
 	$calls_hour=0;
 	$calls_fivemin=0;
-	$stmt="select dialable_leads,calls_today,calls_hour,calls_fivemin from vicidial_campaign_stats where campaign_id='" . mysqli_real_escape_string($link, $group) . "';";
+	$stmt="select dialable_leads,calls_today,calls_hour,calls_fivemin from vicidial_campaign_stats where campaign_id='" . mysqli_real_escape_string($link, $group) . "' $LOGallowed_campaignsSQL;";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$camp_ct = mysqli_num_rows($rslt);
 	if ($DB) {echo "$camp_ct|$stmt|\n";}
@@ -373,7 +374,7 @@ else
 	$DQgoals_content='';
 	$active_goals_count=0;
 	$filled_goals_count=0;
-	$stmt="SELECT quota_field,quota_field_order,quota_value,quota_value_order,quota_goal,quota_count,quota_leads_total,quota_leads_active,quota_status,quota_modify_date from vicidial_demographic_quotas_goals where campaign_id='" . mysqli_real_escape_string($link, $group) . "' and demographic_quotas_container='$demographic_quotas_container' and quota_status!='ARCHIVE' order by quota_field_order,quota_value_order limit 200;";
+	$stmt="SELECT quota_field,quota_field_order,quota_value,quota_value_order,quota_goal,quota_count,quota_leads_total,quota_leads_active,quota_status,quota_modify_date from vicidial_demographic_quotas_goals where campaign_id='" . mysqli_real_escape_string($link, $group) . "' and demographic_quotas_container='$demographic_quotas_container' and quota_status!='ARCHIVE' $LOGallowed_campaignsSQL order by quota_field_order,quota_value_order limit 200;";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	if ($DB) {echo "$stmt\n";}
 	$debugs_to_print = mysqli_num_rows($rslt);

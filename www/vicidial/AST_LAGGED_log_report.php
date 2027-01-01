@@ -1,7 +1,7 @@
 <?php 
 # AST_LAGGED_log_report.php
 # 
-# Copyright (C) 2023  Mike Coate, Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Mike Coate, Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 130622-1026 - First build
@@ -13,6 +13,7 @@
 # 220302-1624 - Added allow_web_debug system setting
 # 220812-0946 - Added User Group report permissions checking
 # 231201-1528 - Added link to AST_LAGGED_log_report_summary.php report
+# 261229-1344 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -301,7 +302,7 @@ $MAIN.="<TD VALIGN=TOP align=center><INPUT TYPE=submit NAME=SUBMIT VALUE='"._QXZ
 $MAIN.="</TD><TD><a href='AST_LAGGED_log_report_summary.php'>"._QXZ("SUMMARY")."</a>";
 $MAIN.="</TD></TR></TABLE>\n";
 if ($SUBMIT && $query_date) {
-	$stmt="SELECT server_ip, count(*) as ct From vicidial_agent_log where event_time>='$query_date $query_date_D' and event_time<='$query_date $query_date_T' and sub_status='LAGGED' group by server_ip order by server_ip";
+	$stmt="SELECT server_ip, count(*) as ct From vicidial_agent_log where event_time>='$query_date $query_date_D' and event_time<='$query_date $query_date_T' and sub_status='LAGGED' $LOGallowed_campaignsSQL group by server_ip order by server_ip";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$ASCII_text="<PRE><font size=2>\n";
 	$HTML_text="";
@@ -329,7 +330,7 @@ if ($SUBMIT && $query_date) {
 		$HTML_text.="<TR><TH class='small_standard_bold grey_graph_cell'>"._QXZ("TOTAL")."</th><TH class='small_standard_bold grey_graph_cell'>$total_count</th></tr></table>";
 
 
-		$rpt_stmt="SELECT * from vicidial_agent_log where sub_status='LAGGED' and event_time>='$query_date $query_date_D' and event_time<='$query_date $query_date_T' order by user, event_time asc";
+		$rpt_stmt="SELECT * from vicidial_agent_log where sub_status='LAGGED' and event_time>='$query_date $query_date_D' and event_time<='$query_date $query_date_T' $LOGallowed_campaignsSQL order by user, event_time asc";
 		$rpt_rslt=mysql_to_mysqli($rpt_stmt, $link);
 		if ($DB) {$ASCII_text.=$rpt_stmt."\n";}
 

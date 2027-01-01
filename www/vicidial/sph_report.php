@@ -1,7 +1,7 @@
 <?php 
 # sph_report.php
 # 
-# Copyright (C) 2024  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 #
@@ -19,6 +19,7 @@
 # 220227-1936 - Added allow_web_debug system setting
 # 220812-0935 - Added User Group report permissions checking
 # 240801-1130 - Code updates for PHP8 compatibility
+# 261229-1637 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -202,6 +203,18 @@ if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
 	}
 $regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
 
+$LOGadmin_viewable_groupsSQL='';
+$vuLOGadmin_viewable_groupsSQL='';
+$whereLOGadmin_viewable_groupsSQL='';
+if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGadmin_viewable_groups) > 3) )
+	{
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ -/",'',$LOGadmin_viewable_groups);
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
+	$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	$whereLOGadmin_viewable_groupsSQL = "where user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	$vuLOGadmin_viewable_groupsSQL = "and vicidial_users.user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	}
+
 if ( (!preg_match("/$report_name/",$LOGallowed_reports)) and (!preg_match("/ALL REPORTS/",$LOGallowed_reports)) )
 	{
     Header("WWW-Authenticate: Basic realm=\"CONTACT-CENTER-ADMIN\"");
@@ -256,12 +269,7 @@ $rslt=mysql_to_mysqli($stmt, $link);
 $report_log_id = mysqli_insert_id($link);
 ##### END log visit to the vicidial_report_log table #####
 
-$campaign_ct = count($campaign);
-$group_ct = count($group);
-$user_group_ct = count($user_group);
-
-
-$stmt="select campaign_id from vicidial_campaigns;";
+$stmt="select campaign_id from vicidial_campaigns $whereLOGallowed_campaignsSQL;";
 $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {echo "$stmt\n";}
 $campaigns_to_print = mysqli_num_rows($rslt);
@@ -276,7 +284,7 @@ while ($i < $campaigns_to_print)
 	$i++;
 	}
 
-$stmt="select group_id from vicidial_inbound_groups;";
+$stmt="select group_id from vicidial_inbound_groups $whereLOGadmin_viewable_groupsSQL;";
 $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {echo "$stmt\n";}
 $groups_to_print = mysqli_num_rows($rslt);
@@ -291,7 +299,7 @@ while ($i < $groups_to_print)
 	$i++;
 	}
 
-$stmt="select user_group from vicidial_user_groups;";
+$stmt="select user_group from vicidial_user_groups $whereLOGadmin_viewable_groupsSQL;";
 $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {echo "$stmt\n";}
 $user_groups_to_print = mysqli_num_rows($rslt);
@@ -349,9 +357,12 @@ while ($i < $user_groups_to_print)
 </HEAD><BODY BGCOLOR=WHITE>
 
 <?php
-$campaign_ct = count($campaign);
-$group_ct = count($group);
-$user_group_ct = count($user_group);
+$campaign_ct=0;
+$group_ct=0;
+$user_group_ct=0;
+if (is_array($campaign)) {$campaign_ct = count($campaign);}
+if (is_array($group)) {$group_ct = count($group);}
+if (is_array($user_group)) {$user_group_ct = count($user_group);}
 $campaign_string='|';
 $group_string='|';
 $user_group_string='|';
@@ -609,7 +620,7 @@ if ($order == 'name_down')	{$order_SQL = "order by full_name desc";}
 if (strlen($user) > 0)		{$user_SQL = "and vicidial_agent_sph.user='$user'";}
 else {$user_SQL='';}
 
-$stmt="select vicidial_users.user,full_name,role,campaign_group_id,sum(login_sec) as login,sum(calls) as calls,sum(sales) as sales,avg(sph) as sph from vicidial_users,vicidial_agent_sph where stat_date >= '$query_date' and stat_date <= '$end_date' and shift='$shift' and vicidial_users.user=vicidial_agent_sph.user and campaign_group_id IN($group_SQL) $role_SQL $user_SQL group by vicidial_users.user,campaign_group_id,role $order_SQL limit 100000;";
+$stmt="select vicidial_users.user,full_name,role,campaign_group_id,sum(login_sec) as login,sum(calls) as calls,sum(sales) as sales,avg(sph) as sph from vicidial_users,vicidial_agent_sph where stat_date >= '$query_date' and stat_date <= '$end_date' and shift='$shift' and vicidial_users.user=vicidial_agent_sph.user and campaign_group_id IN($group_SQL) $role_SQL $user_SQL $LOGadmin_viewable_groupsSQL group by vicidial_users.user,campaign_group_id,role $order_SQL limit 100000;";
 $rslt=mysql_to_mysqli($stmt, $link);
 if ($DB) {echo "$stmt\n";}
 $rows_to_print = mysqli_num_rows($rslt);

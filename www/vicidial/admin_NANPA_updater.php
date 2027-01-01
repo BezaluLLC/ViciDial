@@ -20,10 +20,11 @@
 # 220222-1753 - Added allow_web_debug system setting
 # 240801-1138 - Code updates for PHP8 compatibility
 # 261218-1550 - Security patches for user level/access
+# 261230-1651 - Permissions fixes
 #
 
-$version = '2.14-11';
-$build = '261218-1550';
+$version = '2.14-12';
+$build = '261230-1651';
 $startMS = microtime();
 
 require("dbconnect_mysqli.php");
@@ -213,6 +214,59 @@ if (strlen($active_voicemail_server)<7)
 	exit;
 	}
 
+$stmt="SELECT full_name,change_agent_campaign,modify_timeclock_log,user_group,user_level,modify_leads from vicidial_users where user='$PHP_AUTH_USER';";
+$rslt=mysql_to_mysqli($stmt, $link);
+$row=mysqli_fetch_row($rslt);
+$LOGfullname =				$row[0];
+$change_agent_campaign =	$row[1];
+$modify_timeclock_log =		$row[2];
+$LOGuser_group =			$row[3];
+$user_level =				$row[4];
+$LOGmodify_leads =			$row[5];
+
+if ($user_level < 8)
+	{
+	Header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("You do not have permissions to use this utility").": |$PHP_AUTH_USER|\n";
+	exit;
+	}
+if ($LOGmodify_leads < 1)
+	{
+	Header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("You do not have permissions to modify leads").": |$PHP_AUTH_USER|\n";
+	exit;
+	}
+
+$stmt="SELECT allowed_campaigns,allowed_reports,admin_viewable_groups,admin_viewable_call_times from vicidial_user_groups where user_group='$LOGuser_group';";
+if ($DB) {echo "|$stmt|\n";}
+$rslt=mysql_to_mysqli($stmt, $link);
+$row=mysqli_fetch_row($rslt);
+$LOGallowed_campaigns =			$row[0];
+$LOGallowed_reports =			$row[1];
+$LOGadmin_viewable_groups =		$row[2];
+$LOGadmin_viewable_call_times =	$row[3];
+
+$LOGallowed_campaignsSQL='';
+$whereLOGallowed_campaignsSQL='';
+if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
+	{
+	$rawLOGallowed_campaignsSQL = preg_replace("/ -/",'',$LOGallowed_campaigns);
+	$rawLOGallowed_campaignsSQL = preg_replace("/ /","','",$rawLOGallowed_campaignsSQL);
+	$LOGallowed_campaignsSQL = "and campaign_id IN('$rawLOGallowed_campaignsSQL')";
+	$whereLOGallowed_campaignsSQL = "where campaign_id IN('$rawLOGallowed_campaignsSQL')";
+	}
+$regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
+
+$LOGadmin_viewable_groupsSQL='';
+$whereLOGadmin_viewable_groupsSQL='';
+if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGadmin_viewable_groups) > 3) )
+	{
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ -/",'',$LOGadmin_viewable_groups);
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
+	$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	$whereLOGadmin_viewable_groupsSQL = "where user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	}
+
 if ($delete_trigger_id) 
 	{
 	$delete_stmt="delete from vicidial_process_triggers where trigger_id='$delete_trigger_id' and user='$PHP_AUTH_USER'";
@@ -234,7 +288,7 @@ if ($submit_form=="SUBMIT" && $list_ct>0 && (strlen($vl_field_update)>0 || strle
 			### Added to make sure that if ALL are selected, it's all inactives.  There is nothing in the actual NANPA filtering scripts that handle it
 			### but it needs to be done
 			$j=0;
-			$stmt="SELECT list_id from vicidial_lists where active='N' order by list_id asc";
+			$stmt="SELECT list_id from vicidial_lists where active='N' $LOGallowed_campaignsSQL order by list_id asc";
 			$rslt=mysql_to_mysqli($stmt, $link);
 			while ($row=mysqli_fetch_array($rslt)) 
 				{
@@ -536,7 +590,7 @@ else
 	echo "<tr>";
 	echo "<td align='left' valign='top' rowspan='4'><FONT FACE=\"ARIAL,HELVETICA\" COLOR=BLACK SIZE=2>"._QXZ("Inactive lists").":<BR/>\n";
 
-	$stmt="SELECT list_id, list_name from vicidial_lists where active='N' order by list_id asc";
+	$stmt="SELECT list_id, list_name from vicidial_lists where active='N' $LOGallowed_campaignsSQL order by list_id asc";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	echo "<select name='lists[]' multiple size='5'>\n";
 	echo "<option value='---ALL---'>---"._QXZ("ALL LISTS")."---</option>\n";

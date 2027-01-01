@@ -1,7 +1,7 @@
 <?php 
 # AST_inbound_daily_report.php
 # 
-# Copyright (C) 2024  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 #
@@ -37,6 +37,7 @@
 # 220302-1803 - Added allow_web_debug system setting
 # 230526-1740 - Patch for user_group bug, related to Issue #1346
 # 240801-1130 - Code updates for PHP8 compatibility
+# 261229-1024 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -397,6 +398,7 @@ $i=0;
 $groups=array();
 $group_names=array();
 $groups_string='|';
+$INGROUPSallowedSQL='';
 while ($i < $groups_to_print)
 	{
 	$row=mysqli_fetch_row($rslt);
@@ -409,6 +411,8 @@ while ($i < $groups_to_print)
 	}
 	$i++;
 	}
+$INGROUPSallowedSQL = "'$groups_string'";
+$INGROUPSallowedSQL=preg_replace('/\|/', "','", $INGROUPSallowedSQL);
 
 $groups_selected_str=preg_replace('/, $/', '', $groups_selected_str);
 $group_name_str=preg_replace('/, $/', '', $group_name_str);
@@ -458,6 +462,8 @@ while ($i < $lists_to_print)
 		}
 	$i++;
 	}
+if ($i < 1)
+	{$lists_selected_str = "'-1'";}
 
 $lists_selected_str=preg_replace('/, $/', '', $lists_selected_str);
 $list_name_str=preg_replace('/, $/', '', $list_name_str);
@@ -630,7 +636,7 @@ else
 	if ($shift && $shift!="ALL") {
 		# call_time_id | call_time_name              | call_time_comments | ct_default_start | ct_default_stop | ct_sunday_start | ct_sunday_stop | ct_monday_start | ct_monday_stop | ct_tuesday_start | ct_tuesday_stop | ct_wednesday_start | ct_wednesday_stop | ct_thursday_start | ct_thursday_stop | ct_friday_start | ct_friday_stop | ct_saturday_start | ct_saturday_stop
 		$big_shift_time_SQL_clause ="";
-		$shift_stmt="select * from vicidial_call_times where call_time_id='$shift'";
+		$shift_stmt="select * from vicidial_call_times where call_time_id='$shift' $LOGadmin_viewable_call_timesSQL;";
 		$shift_rslt=mysql_to_mysqli($shift_stmt, $link);
 		$shift_row=mysqli_fetch_array($shift_rslt);
 		$default_start_time=substr("0000".$shift_row["ct_default_start"], -4);
@@ -825,7 +831,7 @@ else
 
 	$status_array=array();
 	if ($show_disposition_statuses) {
-		$dispo_stmt="select distinct status from ".$vicidial_closer_log_table." where call_date >= '$query_date_BEGIN' and call_date <= '$query_date_END' and  campaign_id in (" . $groups_selected_str . ")  and list_id in (" . $lists_selected_str . ") $status_clause $big_shift_time_SQL_clause order by status;";
+		$dispo_stmt="select distinct status from ".$vicidial_closer_log_table." where call_date >= '$query_date_BEGIN' and call_date <= '$query_date_END' and  campaign_id in (" . $groups_selected_str . ")  and list_id in (" . $lists_selected_str . ") $status_clause $big_shift_time_SQL_clause and campaign_id IN($INGROUPSallowedSQL) order by status;";
 		#echo $dispo_stmt."<BR>";
 		$dispo_rslt=mysql_to_mysqli($dispo_stmt, $link);
 		$dispo_str="";
@@ -995,7 +1001,7 @@ else
 
 
 	### GRAB ALL RECORDS WITHIN RANGE FROM THE DATABASE ###
-	$stmt="select queue_seconds,UNIX_TIMESTAMP(call_date),length_in_sec,status,term_reason,call_date,user from ".$vicidial_closer_log_table." where call_date >= '$query_date_BEGIN' and call_date <= '$query_date_END' and campaign_id in (" . $groups_selected_str . ") and list_id in (" . $lists_selected_str . ") $status_clause;";
+	$stmt="select queue_seconds,UNIX_TIMESTAMP(call_date),length_in_sec,status,term_reason,call_date,user from ".$vicidial_closer_log_table." where call_date >= '$query_date_BEGIN' and call_date <= '$query_date_END' and campaign_id in (" . $groups_selected_str . ") and list_id in (" . $lists_selected_str . ") $status_clause  and campaign_id IN($INGROUPSallowedSQL);";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	if ($DB) {$ASCII_text.="$stmt\n";}
 	$records_to_grab = mysqli_num_rows($rslt);

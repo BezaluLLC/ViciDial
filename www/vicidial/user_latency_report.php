@@ -1,12 +1,13 @@
 <?php 
 # user_latency_report.php
 # 
-# Copyright (C) 2023  Matt Florell <vicidial@gmail.com>, Joe Johnson <joej@vicidial.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>, Joe Johnson <joej@vicidial.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 230421-0843 - First build
 # 230422-0820 - Header fixes and no-records output
 # 230508-0247 - Graph links added
+# 261229-1654 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -100,7 +101,7 @@ if ($auth > 0)
 	$row=mysqli_fetch_row($rslt);
 	$admin_auth=$row[0];
 
-	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 6 and view_reports='1';";
+	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 8 and view_reports='1';";
 	if ($DB) {echo "|$stmt|\n";}
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$row=mysqli_fetch_row($rslt);
@@ -108,7 +109,7 @@ if ($auth > 0)
 
 	if ($reports_auth < 1)
 		{
-		$VDdisplayMESSAGE = _QXZ("You are not allowed to view reports");
+		$VDdisplayMESSAGE = _QXZ("You are not allowed to view admin reports");
 		Header ("Content-type: text/html; charset=utf-8");
 		echo "$VDdisplayMESSAGE: |$PHP_AUTH_USER|$auth_message|\n";
 		exit;
@@ -164,16 +165,13 @@ $LOGallowed_reports =			$row[1];
 $LOGadmin_viewable_groups =		$row[2];
 $LOGadmin_viewable_call_times =	$row[3];
 
-$LOGallowed_campaignsSQL='';
-$whereLOGallowed_campaignsSQL='';
 if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
 	{
-	$rawLOGallowed_campaignsSQL = preg_replace("/ -/",'',$LOGallowed_campaigns);
-	$rawLOGallowed_campaignsSQL = preg_replace("/ /","','",$rawLOGallowed_campaignsSQL);
-	$LOGallowed_campaignsSQL = "and campaign_id IN('$rawLOGallowed_campaignsSQL')";
-	$whereLOGallowed_campaignsSQL = "where campaign_id IN('$rawLOGallowed_campaignsSQL')";
+    Header("WWW-Authenticate: Basic realm=\"CONTACT-CENTER-ADMIN\"");
+    Header("HTTP/1.0 401 Unauthorized");
+    echo "You are not allowed to view this report: |$PHP_AUTH_USER|$report_name|\n";
+    exit;
 	}
-$regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
 
 $admin_viewable_groupsALL=0;
 $LOGadmin_viewable_groupsSQL='';
@@ -452,11 +450,11 @@ else
 	$multi_user=0;
 	$latencies_to_print=0;
 	$Hlatencies_to_print=0;
-	$stmt="SELECT vlad.user,vlad.update_date,vlad.web_ip,vlad.latency,vlad.latency_min_avg,vlad.latency_min_peak,vlad.latency_hour_avg,vlad.latency_hour_peak,vlad.latency_today_avg,vlad.latency_today_peak from vicidial_live_agents_details vlad where vlad.user='" . mysqli_real_escape_string($link, $user) . "' $LOGadmin_viewable_groupsSQL order by user limit 1000;";
+	$stmt="SELECT vlad.user,vlad.update_date,vlad.web_ip,vlad.latency,vlad.latency_min_avg,vlad.latency_min_peak,vlad.latency_hour_avg,vlad.latency_hour_peak,vlad.latency_today_avg,vlad.latency_today_peak from vicidial_live_agents_details vlad where vlad.user='" . mysqli_real_escape_string($link, $user) . "' order by user limit 1000;";
 	if ($user == '--ACTIVE-USERS-TODAY--')
 		{
 		$multi_user=1;
-		$stmt="SELECT vlad.user,vlad.update_date,vlad.web_ip,vlad.latency,vlad.latency_min_avg,vlad.latency_min_peak,vlad.latency_hour_avg,vlad.latency_hour_peak,vlad.latency_today_avg,vlad.latency_today_peak from vicidial_live_agents_details vlad where user!='' $LOGadmin_viewable_groupsSQL order by user limit 1000;";
+		$stmt="SELECT vlad.user,vlad.update_date,vlad.web_ip,vlad.latency,vlad.latency_min_avg,vlad.latency_min_peak,vlad.latency_hour_avg,vlad.latency_hour_peak,vlad.latency_today_avg,vlad.latency_today_peak from vicidial_live_agents_details vlad where user!='' order by user limit 1000;";
 		}
 	$rslt=mysql_to_mysqli($stmt, $link);
 	if ($DB) {echo "$stmt\n";}
@@ -487,7 +485,7 @@ else
 
 	if ($multi_user < 1)
 		{
-		$stmt="select user,log_date,web_ip,latency_avg,latency_peak,if(date(log_date)>=date(now()-INTERVAL 7 DAY), 1, 0) as show_link from vicidial_agent_latency_summary_log where user='" . mysqli_real_escape_string($link, $user) . "' $LOGadmin_viewable_groupsSQL order by log_date desc,web_ip limit 1000;";
+		$stmt="select user,log_date,web_ip,latency_avg,latency_peak,if(date(log_date)>=date(now()-INTERVAL 7 DAY), 1, 0) as show_link from vicidial_agent_latency_summary_log where user='" . mysqli_real_escape_string($link, $user) . "' order by log_date desc,web_ip limit 1000;";
 		$rslt=mysql_to_mysqli($stmt, $link);
 		if ($DB) {echo "$stmt\n";}
 		$Hlatencies_to_print = mysqli_num_rows($rslt);

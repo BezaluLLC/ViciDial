@@ -1,7 +1,7 @@
 <?php
 # reset_campaign_lists.php - VICIDIAL administration page
 #
-# Copyright (C) 2022  Matt Florell <vicidial@gmail.com>, Joe Johnson <freewermadmin@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>, Joe Johnson <freewermadmin@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 130711-2051 - First build
@@ -12,10 +12,11 @@
 # 170409-1541 - Added IP List validation code
 # 180916-1027 - Added per-list daily reset limit
 # 220223-0822 - Added allow_web_debug system setting
+# 261230-1055 - Permissions fixes
 #
 
-$admin_version = '2.14-8';
-$build = '220223-0822';
+$admin_version = '2.14-9';
+$build = '261230-1055';
 
 require("dbconnect_mysqli.php");
 require("functions.php");
@@ -111,7 +112,7 @@ if ($user_auth > 0)
 	$row=mysqli_fetch_row($rslt);
 	$auth=$row[0];
 
-	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 6 and view_reports='1';";
+	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 7 and view_reports='1';";
 	if ($DB) {echo "|$stmt|\n";}
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$row=mysqli_fetch_row($rslt);
@@ -236,6 +237,7 @@ if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
 	$rawLOGallowed_campaignsSQL = preg_replace("/ /","','",$rawLOGallowed_campaignsSQL);
 	$LOGallowed_campaignsSQL = "and vc.campaign_id IN('$rawLOGallowed_campaignsSQL')";
 	$whereLOGallowed_campaignsSQL = "where vc.campaign_id IN('$rawLOGallowed_campaignsSQL')";
+	$LISTallowed_campaignsSQL = "and campaign_id IN('$rawLOGallowed_campaignsSQL')";
 	}
 $regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
 
@@ -310,7 +312,7 @@ if ( ($LOGuser_level >= 9) and $LOGmodify_campaigns>0 and $LOGmodify_lists>0 and
 		{
 		if ($all_or_active_only=="Y") {$list_id_clause="and active='Y'";  $verbiage="(active lists only)";}
 				
-		$list_id_stmt="SELECT list_id,daily_reset_limit,resets_today from vicidial_lists where campaign_id='$reset_lead_called_campaigns' $list_id_clause order by list_id asc";
+		$list_id_stmt="SELECT list_id,daily_reset_limit,resets_today from vicidial_lists where campaign_id='$reset_lead_called_campaigns' $LISTallowed_campaignsSQL $list_id_clause order by list_id asc";
 		if ($DB > 0) {echo $list_id_stmt;}
 		$list_id_rslt=mysql_to_mysqli($list_id_stmt, $link);
 		if (mysqli_num_rows($list_id_rslt)>0) 
@@ -334,12 +336,12 @@ if ( ($LOGuser_level >= 9) and $LOGmodify_campaigns>0 and $LOGmodify_lists>0 and
 			$resets_today =			$list_id_row["resets_today"];
 			if ( ($daily_reset_limit > $resets_today) or ($daily_reset_limit < 0) )
 				{
-				$upd_stmt="UPDATE vicidial_lists SET resets_today=(resets_today + 1) where list_id='$list_id';";
+				$upd_stmt="UPDATE vicidial_lists SET resets_today=(resets_today + 1) where list_id='$list_id' $LISTallowed_campaignsSQL;";
 				$upd_rslt=mysql_to_mysqli($upd_stmt, $link);
 
 				$resets_today=($resets_today + 1);
 
-				$upd_stmtB="UPDATE vicidial_list SET called_since_last_reset='N' where list_id='$list_id';";
+				$upd_stmtB="UPDATE vicidial_list SET called_since_last_reset='N' where list_id='$list_id' $LISTallowed_campaignsSQL;";
 				$upd_rsltB=mysql_to_mysqli($upd_stmtB, $link);
 				$affected_rowsB = mysqli_affected_rows($link);
 

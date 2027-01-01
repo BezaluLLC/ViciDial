@@ -1,7 +1,7 @@
 <?php
 # qc_scorecards.php
 # 
-# Copyright (C) 2022  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # this screen manages QC Scorecards within VICIdial
 #
@@ -9,10 +9,11 @@
 # 210306-1532 - First Build
 # 210827-1818 - Fix for security issue
 # 220224-2144 - Added allow_web_debug system setting
+# 261229-1616 - Permissions fixes
 #
 
-$admin_version = '2.14-2';
-$build = '220224-2144';
+$admin_version = '2.14-4';
+$build = '261229-1616';
 
 header ("Content-type: text/html; charset=utf-8");
 
@@ -262,6 +263,16 @@ if ( (!preg_match("/ALL-/",$LOGallowed_campaigns)) )
 	$whereLOGallowed_campaignsSQL = "where campaign_id IN('$rawLOGallowed_campaignsSQL')";
 	}
 $regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
+
+$LOGadmin_viewable_groupsSQL='';
+$whereLOGadmin_viewable_groupsSQL='';
+if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGadmin_viewable_groups) > 3) )
+	{
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ -/",'',$LOGadmin_viewable_groups);
+	$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
+	$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	$whereLOGadmin_viewable_groupsSQL = "where user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+	}
 
 header ("Content-type: text/html; charset=utf-8");
 header ("Cache-Control: no-cache, must-revalidate");  // HTTP/1.1
@@ -731,7 +742,7 @@ function ChangeCheckpoint(checkpoint_row_id, scorecard_id, q_action, parameter, 
 		echo "\t\t\t<td align=left><font size=1>$row[passing_score] / $score_total</font></td>\n";
 
 
-		$qstmt="select count(*) from vicidial_campaigns where qc_scorecard_id='$row[qc_scorecard_id]'";
+		$qstmt="select count(*) from vicidial_campaigns where qc_scorecard_id='$row[qc_scorecard_id]' $LOGallowed_campaignsSQL;";
 		$qrslt=mysql_to_mysqli($qstmt, $link);
 		$qrow=mysqli_fetch_row($qrslt);
 		$campaigns_in_use=$qrow[0];
@@ -739,7 +750,7 @@ function ChangeCheckpoint(checkpoint_row_id, scorecard_id, q_action, parameter, 
 		echo "\t\t\t<td align=left><font size=1>$campaigns_in_use</font></td>\n";
 
 
-		$qstmt="select count(*) from vicidial_inbound_groups where qc_scorecard_id='$row[qc_scorecard_id]'";
+		$qstmt="select count(*) from vicidial_inbound_groups where qc_scorecard_id='$row[qc_scorecard_id]' $LOGadmin_viewable_groupsSQL;";
 		$qrslt=mysql_to_mysqli($qstmt, $link);
 		$qrow=mysqli_fetch_row($qrslt);
 		$ingroups_in_use=$qrow[0];
@@ -747,7 +758,7 @@ function ChangeCheckpoint(checkpoint_row_id, scorecard_id, q_action, parameter, 
 		echo "\t\t\t<td align=left><font size=1>$ingroups_in_use</font></td>\n";
 
 
-		$qstmt="select count(*) from vicidial_lists where qc_scorecard_id='$row[qc_scorecard_id]'";
+		$qstmt="select count(*) from vicidial_lists where qc_scorecard_id='$row[qc_scorecard_id]' $LOGallowed_campaignsSQL;";
 		$qrslt=mysql_to_mysqli($qstmt, $link);
 		$qrow=mysqli_fetch_row($qrslt);
 		$lists_in_use=$qrow[0];

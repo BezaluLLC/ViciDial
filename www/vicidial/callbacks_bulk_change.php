@@ -1,7 +1,7 @@
 <?php
 # callbacks_bulk_change.php
 # 
-# Copyright (C) 2022  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 120819-0119 - First build
@@ -17,6 +17,7 @@
 # 170829-0040 - Added screen color settings
 # 220217-2220 - Added input variable filtering
 # 220224-1752 - Added allow_web_debug system setting
+# 261230-1619 - Permissions fixes
 #
 
 require("dbconnect_mysqli.php");
@@ -155,6 +156,12 @@ else
 	$ul_clause="where user_level<$user_level";
 	}
 
+if ($user_level < 8)
+	{
+	Header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("You do not have permissions to use this utility").": |$PHP_AUTH_USER|\n";
+	exit;
+	}
 if ($LOGmodify_leads < 1)
 	{
 	Header ("Content-type: text/html; charset=utf-8");
@@ -201,13 +208,14 @@ if ($SUBMIT && $old_user && $new_user && $confirm_transfer) {
 		$upd_stmt="UPDATE vicidial_callbacks set user='$new_user' where recipient='USERONLY' and status!='INACTIVE' and user='$old_user' $LOGadmin_viewable_groupsSQL";
 	}
 	$upd_rslt=mysql_to_mysqli($upd_stmt, $link);
+	$affected_rows = mysqli_affected_rows($link);
 	if ($DB) {echo "$upd_stmt\n";}
 
 	### LOG INSERTION Admin Log Table ###
 	$SQL_log = "$upd_stmt|";
 	$SQL_log = preg_replace('/;/', '', $SQL_log);
 	$SQL_log = addslashes($SQL_log);
-	$stmt="INSERT INTO vicidial_admin_log set event_date=NOW(), user='$PHP_AUTH_USER', ip_address='$ip', event_section='USERS', event_type='MODIFY', record_id='$new_user', event_code='ADMIN CALLBACK BULK CHANGE', event_sql=\"$SQL_log\", event_notes='Old user: $old_user';";
+	$stmt="INSERT INTO vicidial_admin_log set event_date=NOW(), user='$PHP_AUTH_USER', ip_address='$ip', event_section='USERS', event_type='MODIFY', record_id='$new_user', event_code='ADMIN CALLBACK BULK CHANGE', event_sql=\"$SQL_log\", event_notes='Old user: $old_user   records: $affected_rows';";
 	if ($DB) {echo "|$stmt|\n";}
 	$rslt=mysql_to_mysqli($stmt, $link);
 }
@@ -265,11 +273,15 @@ if ($SUBMIT && $old_user && $new_user && !$confirm_transfer)
 
 	$user_stmt="select full_name from vicidial_users $ul_clause and user='$old_user' $LOGadmin_viewable_groupsSQL";
 	$user_rslt=mysql_to_mysqli($user_stmt, $link);
+	$row_ct = mysqli_num_rows($user_rslt);
+	if ($row_ct < 1) {echo _QXZ("ERROR: old user not found").": |$old_user|\n"; exit;}
 	$user_row=mysqli_fetch_array($user_rslt);
 	$old_user_name=$user_row["full_name"];
 
 	$user_stmt="select full_name from vicidial_users $ul_clause and user='$new_user' $LOGadmin_viewable_groupsSQL ";
 	$user_rslt=mysql_to_mysqli($user_stmt, $link);
+	$row_ct = mysqli_num_rows($user_rslt);
+	if ($row_ct < 1) {echo _QXZ("ERROR: new user not found").": |$new_user|\n"; exit;}
 	$user_row=mysqli_fetch_array($user_rslt);
 	$new_user_name=$user_row["full_name"];
 
@@ -344,7 +356,6 @@ echo "|$stage|$group|";
 
 <?php
 	
-exit; 
-
+exit;
 
 ?>

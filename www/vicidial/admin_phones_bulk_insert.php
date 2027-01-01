@@ -24,10 +24,11 @@
 # 210827-0907 - Added PJSIP support
 # 220222-1942 - Added allow_web_debug system setting
 # 261220-0116 - Permissions fixes
+# 261230-1036 - Permissions fixes
 #
 
-$admin_version = '2.14-17';
-$build = '261220-0116';
+$admin_version = '2.14-18';
+$build = '261230-1036';
 
 require("dbconnect_mysqli.php");
 require("functions.php");
@@ -198,11 +199,11 @@ $num_rows = mysqli_num_rows($rslt);
 if ($num_rows > 0)
 	{
 	$row=mysqli_fetch_row($rslt);
-	$LOGfullname =		$row[0];
+	$LOGfullname =			$row[0];
 	$LOGast_delete_phones =	$row[1];
 	$LOGast_admin_access =	$row[2];
-	$LOGuser_level =	$row[3];
-	$LOGuser_group =	$row[4];
+	$LOGuser_level =		$row[3];
+	$LOGuser_group =		$row[4];
 	$VUselected_language = 	$row[5];
 	}
 else
@@ -213,12 +214,12 @@ else
 	}
 
 # check their permissions
-if (($LOGast_admin_access < 1) or ($LOGuser_level < 8))
-        {       
+if (($LOGast_admin_access < 1) or ($LOGuser_level < 9))
+	{       
 	header ("Content-type: text/html; charset=utf-8");
-        echo _QXZ("You are not authorized to view this section")."\n";
-        exit;
-        }
+	echo _QXZ("You are not authorized to view this section")."\n";
+	exit;
+	}
 if ( $LOGast_delete_phones < 1 )
 	{
 	header ("Content-type: text/html; charset=utf-8");
@@ -236,20 +237,19 @@ if ($num_rows > 0)
 	$LOGadmin_viewable_groups = $row[0];
 	$LOGadmin_viewable_groupsSQL='';
 	$whereLOGadmin_viewable_groupsSQL='';
-	if ( (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups)) and (strlen($LOGadmin_viewable_groups) > 3) )
+	if (!preg_match('/\-\-ALL\-\-/i',$LOGadmin_viewable_groups))
 		{
-		$rawLOGadmin_viewable_groupsSQL = preg_replace("/ -/",'',$LOGadmin_viewable_groups);
-		$rawLOGadmin_viewable_groupsSQL = preg_replace("/ /","','",$rawLOGadmin_viewable_groupsSQL);
-		$LOGadmin_viewable_groupsSQL = "and user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
-		$whereLOGadmin_viewable_groupsSQL = "where user_group IN('---ALL---','$rawLOGadmin_viewable_groupsSQL')";
+		header ("Content-type: text/html; charset=utf-8");
+		echo _QXZ("You are not authorized to view this section")."\n";
+		exit;
 		}
 	}
 else
-        {
-        header ("Content-type: text/html; charset=utf-8");
-        echo _QXZ("Something is wrong. User Group '$LOGuser_group' does not exist")."\n";
-        exit;
-        }
+	{
+	header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("Something is wrong. User Group '$LOGuser_group' does not exist")."\n";
+	exit;
+	}
 
 
 

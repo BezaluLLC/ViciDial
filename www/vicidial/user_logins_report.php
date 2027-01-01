@@ -1,11 +1,12 @@
 <?php 
 # user_logins_report.php
 # 
-# Copyright (C) 2022  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 220921-2203 - First build
 # 220922-1031 - Fix for user group permissions
+# 261229-1658 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -162,17 +163,6 @@ $LOGallowed_campaigns =			$row[0];
 $LOGallowed_reports =			$row[1];
 $LOGadmin_viewable_groups =		$row[2];
 $LOGadmin_viewable_call_times =	$row[3];
-
-$LOGallowed_campaignsSQL='';
-$whereLOGallowed_campaignsSQL='';
-if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
-	{
-	$rawLOGallowed_campaignsSQL = preg_replace("/ -/",'',$LOGallowed_campaigns);
-	$rawLOGallowed_campaignsSQL = preg_replace("/ /","','",$rawLOGallowed_campaignsSQL);
-	$LOGallowed_campaignsSQL = "and campaign_id IN('$rawLOGallowed_campaignsSQL')";
-	$whereLOGallowed_campaignsSQL = "where campaign_id IN('$rawLOGallowed_campaignsSQL')";
-	}
-$regexLOGallowed_campaigns = " $LOGallowed_campaigns ";
 
 $admin_viewable_groupsALL=0;
 $LOGadmin_viewable_groupsSQL='';

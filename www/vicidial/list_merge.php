@@ -13,10 +13,11 @@
 # 220227-2210 - Added allow_web_debug system setting
 # 240801-1133 - Code updates for PHP8 compatibility
 # 260415-1738 - More code updates for PHP8 compatibility
+# 261230-1050 - Permissions fixes
 #
 
-$version = '2.14-6';
-$build = '260415-1738';
+$version = '2.14-7';
+$build = '261230-1050';
 
 require("dbconnect_mysqli.php");
 require("functions.php");
@@ -179,6 +180,22 @@ $user_group =		$rights_row[1];
 $load_leads =		$rights_row[2];
 $modify_leads =		$rights_row[3];
 $modify_lists =		$rights_row[4];
+
+$stmt="SELECT allowed_campaigns,allowed_reports,admin_viewable_groups,admin_viewable_call_times from vicidial_user_groups where user_group='$user_group';";
+if ($DB) {$HTML_text.="|$stmt|\n";}
+$rslt=mysql_to_mysqli($stmt, $link);
+$row=mysqli_fetch_row($rslt);
+$LOGallowed_campaigns =			$row[0];
+$LOGallowed_reports =			$row[1];
+$LOGadmin_viewable_groups =		$row[2];
+$LOGadmin_viewable_call_times =	$row[3];
+
+if ( (!preg_match('/\-ALL/i', $LOGallowed_campaigns)) )
+	{
+	header ("Content-type: text/html; charset=utf-8");
+	echo _QXZ("You need to have all campaigns user groups permissions to use this tool");
+	exit;
+	}
 
 # check their permissions
 if ( $user_level < 9 )

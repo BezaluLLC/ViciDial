@@ -1,12 +1,13 @@
 <?php 
 # AST_LAGGED_log_report_summary.php
 # 
-# Copyright (C) 2023  Mike Coate, Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Mike Coate, Joe Johnson, Matt Florell <vicidial@gmail.com>    LICENSE: AGPLv2
 #
 # CHANGES
 # 231201-1216 - First build, Forked from AST_LAGGED_log_report.php, added summary graph listing
 # 231201-2236 - Added onClick event to run selected date in AST_LAGGED_log_report.php
 # 231206-0959 - Added agent computer IP breakdown
+# 261229-1349 - Permission fixes
 #
 
 $startMS = microtime();
@@ -306,7 +307,7 @@ $MAIN.="</TD></TR></TABLE>\n";
 
 if ($SUBMIT && $query_date && $query_date_end)
 	{
-	$stmt="SELECT server_ip, count(*) as ct From vicidial_agent_log where event_time>='$query_date 00:00:00' and event_time<='$query_date_end 23:59:59' and sub_status='LAGGED' group by server_ip order by server_ip";
+	$stmt="SELECT server_ip, count(*) as ct From vicidial_agent_log where event_time>='$query_date 00:00:00' and event_time<='$query_date_end 23:59:59' and sub_status='LAGGED' $LOGallowed_campaignsSQL group by server_ip order by server_ip";
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$HTML_text="";
 	if ($DB) {$ASCII_text.=$stmt."\n";}
@@ -332,7 +333,7 @@ if ($SUBMIT && $query_date && $query_date_end)
 		while ($query_date <= $query_date_end)
 			{
 			$sql_date = $query_date;
-			$rpt_stmt="SELECT count(*) as lag_count from vicidial_agent_log where sub_status='LAGGED' and event_time>='$sql_date 00:00:00' and event_time<='$sql_date 23:59:59'";
+			$rpt_stmt="SELECT count(*) as lag_count from vicidial_agent_log where sub_status='LAGGED' and event_time>='$sql_date 00:00:00' and event_time<='$sql_date 23:59:59' $LOGallowed_campaignsSQL;";
 			$rpt_rslt=mysql_to_mysqli($rpt_stmt, $link);
 			$row=mysqli_fetch_array($rpt_rslt);
 			if ($DB) {$ASCII_text.=$rpt_stmt."\n";}
@@ -417,14 +418,14 @@ if ($SUBMIT && $query_date && $query_date_end)
 		$total_count = 0;
 		while ($start_date <= $end_date) 
 			{
-			$rpt_stmt="SELECT user, event_time FROM vicidial_agent_log WHERE sub_status = 'LAGGED' AND event_time>='$start_date 00:00:00' AND event_time<='$start_date 23:59:59'";
+			$rpt_stmt="SELECT user, event_time FROM vicidial_agent_log WHERE sub_status = 'LAGGED' AND event_time>='$start_date 00:00:00' AND event_time<='$start_date 23:59:59' $LOGallowed_campaignsSQL;";
 			if ($DB) {$ASCII_text.=$rpt_stmt."\n";}
 			$lagged_rslt=mysql_to_mysqli($rpt_stmt, $link);
 			while ( $lagged_row = mysqli_fetch_array($lagged_rslt) )
 				{
 				$current_event_date = $lagged_row["event_time"];
 				$current_user = $lagged_row["user"];
-				$rpt_stmt="SELECT user, event_date, computer_ip FROM vicidial_user_log WHERE event = 'LOGIN' AND event_date>='$start_date 00:00:00' AND event_date<='$current_event_date' AND user = '$current_user' ORDER BY event_date DESC";
+				$rpt_stmt="SELECT user, event_date, computer_ip FROM vicidial_user_log WHERE event = 'LOGIN' AND event_date>='$start_date 00:00:00' AND event_date<='$current_event_date' AND user = '$current_user' $LOGallowed_campaignsSQL ORDER BY event_date DESC";
 				if ($DB) {$ASCII_text.=$rpt_stmt."\n";}
 				$login_rslt=mysql_to_mysqli($rpt_stmt, $link);			
 				$login_row = mysqli_fetch_row($login_rslt);

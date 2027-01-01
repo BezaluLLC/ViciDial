@@ -1,12 +1,13 @@
 <?php
 # agent_timeoff_interface.php
 # 
-# Copyright (C) 2024  Matt Florell <vicidial@gmail.com>, Joe Johnson <freewermadmin@gmail.com>    LICENSE: AGPLv2
+# Copyright (C) 2026  Matt Florell <vicidial@gmail.com>, Joe Johnson <freewermadmin@gmail.com>    LICENSE: AGPLv2
 #
 # Admin utility for applying hours off for agents, to be used in reports
 #
 # 240415-1730 - First build
 # 240801-1130 - Code updates for PHP8 compatibility
+# 261230-1000 - Permissions fixes
 #
 
 $startMS = microtime();
@@ -142,7 +143,7 @@ if ($user_auth > 0)
 	$row=mysqli_fetch_row($rslt);
 	$auth=$row[0];
 
-	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 6 and view_reports='1' and api_only_user != '1';";
+	$stmt="SELECT count(*) from vicidial_users where user='$PHP_AUTH_USER' and user_level > 8 and view_reports='1' and api_only_user != '1';";
 	if ($DB) {echo "|$stmt|\n";}
 	$rslt=mysql_to_mysqli($stmt, $link);
 	$row=mysqli_fetch_row($rslt);
@@ -281,7 +282,7 @@ while($vug_row=mysqli_fetch_row($vug_rslt))
 		}
 	}	
 
-$all_users_stmt="select user, user_location, full_name from vicidial_users";
+$all_users_stmt="select user, user_location, full_name from vicidial_users $admin_viewable_groups_whereSQL;";
 $all_users_rslt=mysql_to_mysqli($all_users_stmt, $link);
 $master_users=array();
 while($au_row=mysqli_fetch_array($all_users_rslt))
@@ -296,6 +297,16 @@ for ($t=0; $t<count($timeoff_types); $t++)
 
 if ($submit_time_off=="SUBMIT" && $new_agent && $new_timeoff_type && $new_hours)
 	{
+	$stmt="SELECT count(*) from vicidial_users where user='$new_agent' $admin_viewable_groups_andSQL;";
+	$rslt=mysql_to_mysqli($stmt, $link);
+	$row=mysqli_fetch_row($rslt);
+	$user_count =		$row[0];
+	if ($user_count < 1)
+		{
+		echo "ERROR: User not found: $new_agent \n";
+		exit;
+		}
+
 	$ins_stmt="INSERT into vicidial_timeoff_log(user, timeoff_month, timeoff_type, hours, entry_date, entered_by, last_modified_by) VALUES('$new_agent', '$new_month', '$new_timeoff_type', '".($new_hours*$hoff)."', now(), '$PHP_AUTH_USER', '$PHP_AUTH_USER') on DUPLICATE KEY UPDATE hours=hours+".($new_hours*$hoff).", last_modified_by='$PHP_AUTH_USER'";
 	$ins_rslt=mysql_to_mysqli($ins_stmt, $link);	
 
@@ -310,6 +321,16 @@ if ($submit_time_off=="SUBMIT" && $new_agent && $new_timeoff_type && $new_hours)
 
 if ($action=="update_user" && $update_user && count($to_types)>0 && $update_month)
 	{
+	$stmt="SELECT count(*) from vicidial_users where user='$update_user' $admin_viewable_groups_andSQL;";
+	$rslt=mysql_to_mysqli($stmt, $link);
+	$row=mysqli_fetch_row($rslt);
+	$user_count =		$row[0];
+	if ($user_count < 1)
+		{
+		echo "ERROR: User not found: $update_user \n";
+		exit;
+		}
+
 	$span_update_str="";
 	for ($i=0; $i<count($to_types); $i++)
 		{
@@ -381,7 +402,6 @@ if ($action=="display_past_month" && $month_to_display)
 	echo "</font></TD>\n";
 	echo "\t<TD ALIGN='RIGHT' colspan='2'><font class='standard_bold'><font class='standard_bold'><a href='agent_timeoff_interface.php?action=download_csv&download_month=".$download_month."'>[DOWNLOAD]</a></font></TD>\n";
 	echo "</TR>\n";
-
 
 	
 	echo "<TR BGCOLOR=#000000>\n";
